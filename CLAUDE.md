@@ -83,6 +83,12 @@ Fonctions SQL : `ads_conversions_sync` (remplit la file depuis les paiements ré
 
 **Événement volontairement nommé `Subscribe` et non `Purchase`** : le flux `Purchase` du pixel est pollué par une source serveur externe (environ 150 événements en 4 semaines pour une trentaine de vrais paiements en 90 jours, par rafales de 17 à 40 tous les quelques jours, sans page d'origine rattachée). Tant que cette source n'est pas coupée côté Systeme.io ou côté agence, optimiser sur `Purchase` revient à optimiser sur du bruit. Pour basculer le jour où c'est réglé : `update tracking_config set value='Purchase' where key='paid_capi_event_name'`.
 
+**Google Ads** : fonction `google-ads-csv`, CSV calculé à la volée (Google vient le lire lui-même, pas de tâche planifiée), authentification HTTP Basic via `GOOGLE_CSV_USER` et `GOOGLE_CSV_PASSWORD`. Lignes produites par `ads_google_csv_rows`, action de conversion `Abonnement payé (import)`, email et téléphone hachés en SHA-256, repli par email quand le `sid` manque. Google accepte 90 jours d'historique, contre 7 chez Meta : le fichier porte donc bien plus de conversions que ce que Meta peut recevoir.
+
+**Point d'entrée tag** : fonction `sio-events`, protégée par `?k=` (`SIO_EVENTS_TOKEN`), reçoit « Tag ajouté » et ne retient que « Paiement échoué », table `sio_tag_events`. Seul signal d'échec disponible pour PayPal ; il conditionne la déduction. Ventes et annulations continuent d'arriver sur `sio-webhook`, non modifié.
+
+**L'« Achat » que Meta reçoit vient de Systeme.io** (intégration Conversions API directe) et se déclenche **à la commande, donc au démarrage de l'essai**, pas au prélèvement : 15 achats comptés pour 16 essais démarrés entre le 12 et le 29/11, dernière réception le jour du dernier essai. Ce n'est donc pas un flux pollué, c'est simplement le mauvais moment du tunnel. D'où le choix de `Subscribe` pour la vraie conversion payée.
+
 Le code des fonctions Edge vit dans Supabase, pas dans ce dépôt (qui reste le site statique).
 
 ## Design system Hypnotyse
