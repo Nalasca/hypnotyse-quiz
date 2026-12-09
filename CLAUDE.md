@@ -64,6 +64,21 @@ Ce quiz remplace l'ancien formulaire Tally. Objectifs : s'affranchir de l'abonne
 - L'enregistrement des réponses dans Supabase n'est pas conditionné au consentement (nécessaire au service demandé), le quiz fonctionne donc même si tout est refusé.
 - Pas de CMP certifiée nécessaire : cette obligation vise les éditeurs (AdSense, Ad Manager), pas les annonceurs.
 
+## Remontée des conversions aux régies (Meta CAPI)
+
+Deux flux complémentaires, tous deux conditionnés à `quiz_sessions.consent_ads = true` :
+
+- **Début d'essai** : fonction `meta-capi` (existante), événement `StartTrial`, file `subscription_events`, cron `meta-capi-flush` toutes les 15 min, réglages `capi_*` dans `tracking_config`.
+- **Abonnement réellement payé** (fin d'essai, conversion hors ligne) : fonction `meta-capi-paid`, événement `Subscribe`, table `ads_conversions`, cron `meta-capi-paid-daily` à 6h UTC, réglages `paid_*` dans `tracking_config`. Mise en pause : `update tracking_config set value='off' where key='paid_capi_mode'`.
+
+Source de vérité du paiement : le premier `payment_succeeded` de l'abonnement, c'est-à-dire le vrai prélèvement Stripe, avec sa date et son montant réels. Pas de déduction à J+7 : les délais observés vont de 7 à 18 jours et les montants varient avec les remises (89,90 € mais aussi 80,91 € ou 19,90 €). PayPal reste un trou : 24 abonnements, aucun paiement enregistré depuis le 17/09, donc aucune conversion PayPal ne remonte.
+
+Fonctions SQL : `ads_conversions_sync` (remplit la file depuis les paiements réels), `ads_conversions_claim` / `ads_conversions_mark` (envoi), `ads_conversions_preview` et `ads_conversions_replay_source` (vérification, le rejeu étant réservé au mode test). Aucune donnée personnelle n'est recopiée dans `ads_conversions` : email, téléphone et consentement sont relus en direct à l'envoi, donc un consentement retiré est respecté. Déduplication par `event_id = sub_<order_id>`. Meta refuse les événements de plus de 7 jours, d'où un rattrapage d'historique impossible (`skipped_too_old`).
+
+**Événement volontairement nommé `Subscribe` et non `Purchase`** : le flux `Purchase` du pixel est pollué par une source serveur externe (environ 150 événements en 4 semaines pour une trentaine de vrais paiements en 90 jours, par rafales de 17 à 40 tous les quelques jours, sans page d'origine rattachée). Tant que cette source n'est pas coupée côté Systeme.io ou côté agence, optimiser sur `Purchase` revient à optimiser sur du bruit. Pour basculer le jour où c'est réglé : `update tracking_config set value='Purchase' where key='paid_capi_event_name'`.
+
+Le code des fonctions Edge vit dans Supabase, pas dans ce dépôt (qui reste le site statique).
+
 ## Design system Hypnotyse
 
 Couleurs : forest #1E3A2F, green #2E7D5E, light green #7FC4A6, fond vert #E8F2EE, cream #F7F3ED, texte #1A2E24, muted #4A5E54, labels #8A9E96, red #C44A3A, orange #C8784A, gold #E8A020. Fonts : Cormorant Garamond (titres, italique pour les mots accentués), Inter (corps et chiffres). Mobile-first, max-width 720px, body 16px minimum, titres 28px+ sur mobile. Jamais de tiret cadratin dans les textes.
