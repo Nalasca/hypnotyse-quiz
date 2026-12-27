@@ -79,6 +79,8 @@ Remplace le Tally `waKQey` (page Systeme.io `bilan-tabac`). 15 questions + 3 éc
 - Fin du quiz : `redirect_url_results_tabac` dans `quiz_config`. Contact Systeme.io créé par la fonction Edge `sio-lead-tabac`. Séquence de 15 emails sur environ trois semaines : campagne 1265392, **active depuis le 27/12/2026** (entrée : tag 2390317 posé par `sio-lead-tabac` via `sio_lead_tabac_tag_ids` ; arrêt à l'achat : règle 2613431 ; pause des nouvelles entrées : remettre `1222712` seul dans cette clé ; ordre et délais dans le commentaire de chaque email). Chronologie de l'email 5 : source OMS, `emro.who.int/timeliner/quit_fr.html`. Les emails 1, 12, 13 et 15 citent l'offre à 97 € : à corriger à la main à la fin de la promo.
 - Achats comptés par `ads_conversions_sync_tabac_unique` (payés à la date de vente, Stripe et PayPal).
 
+- **Page d'entrée en VSL** (`/lp-tabac`, depuis le 27/12/2026) : la vidéo de Didier est affichée en grand sous le titre (bloc `.vsl`, seulement en `m-lp`). Image de départ `assets/video-tabac.jpg`, YouTube chargé au clic. L'expression « séance décisive » a été retirée partout (pages, leçon 4, emails) : ne pas la réintroduire.
+
 ### Suivi des clientes tabac (en service depuis le 27/12/2026)
 
 - **Séquence cliente** : campagne Systeme.io 1265597 « CLIENT TABAC 2027 », 15 emails actifs sur 60 jours (ordre et délais dans le commentaire de chaque email). Aperçu : `systeme/apercus/emails-client-tabac.html`. Remplace la campagne 820898, qui n'est plus reliée à aucun achat (dernier envoi en mai 2025).
