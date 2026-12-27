@@ -1,0 +1,606 @@
+<!-- ============================================================
+  HYPNOTYSE · TABAC · version Les galets
+  UN SEUL bloc Code HTML pour 3 pages. Seule la classe de <div id="hy"> change :
+    m-lp  : page d'entrée, envoie vers le quiz (/lp-tabac)
+    m-direct : page de vente directe, sans quiz (/programme-tabac)
+    m-quiz  : page de résultats, après le quiz (/res-tabac)
+  Les éléments data-m="..." ne s'affichent que dans les modes cités.
+============================================================ -->
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+#hy, #hy *{box-sizing:border-box;margin:0;padding:0}
+#hy{--ink:#1D2321;--muted:#68716C;--line:#ECEDEB;--soft:#F6F7F5;--brand:#2E7D5E;
+  --sauge:#BCD9C5;--lavande:#CEC7EF;--peche:#F4C9B5;--brume:#BFD4E8;--sable:#EAD9C2;
+  --sauge-bg:#E5F2EA;--lavande-bg:#EEECFA;--peche-bg:#FCEDE4;--brume-bg:#E6EFF9;
+  font-family:'Lexend',system-ui,sans-serif;font-size:16px;line-height:1.55;color:var(--ink);background:#fff;text-align:left;
+  -webkit-font-smoothing:antialiased;width:100%;padding-bottom:96px}
+#hy .wrap{max-width:560px;margin:0 auto;padding:0 20px}
+#hy .top{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px;max-width:600px;margin:0 auto}
+#hy .top img{height:22px;width:auto;display:block}
+#hy .top small{font-size:13px;color:var(--muted)}
+#hy h1{font-size:27px;line-height:1.2;font-weight:600;letter-spacing:-.015em;margin:4px 0 14px}
+#hy h2{font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-.01em;margin-bottom:6px}
+#hy p{font-size:16px;color:var(--muted)}
+#hy p b{color:var(--ink);font-weight:600}
+#hy .lead{margin-bottom:20px}
+#hy .btn{display:flex;align-items:center;justify-content:center;height:56px;border-radius:999px;background:var(--brand);color:#fff;
+  font:600 17px/1 'Lexend',sans-serif;text-decoration:none;border:0;width:100%;cursor:pointer}
+#hy .btn.light{background:#fff;color:var(--ink);border:1.5px solid var(--line);height:50px;font-size:15px}
+#hy .meta{font-size:13.5px;color:var(--muted);text-align:center;margin-top:10px}
+#hy .sec{padding-top:40px}
+#hy .sec .lead{margin-bottom:16px}
+#hy .art{display:flex;justify-content:center;margin:10px 0 2px}
+#hy .art svg{width:180px;height:120px}
+/* bilan */
+#hy .report{border:1.5px solid var(--line);border-radius:20px;padding:4px 16px;margin-top:4px}
+#hy .row{padding:11px 0;border-bottom:1px solid var(--line)}
+#hy .row:last-child{border-bottom:0}
+#hy .row .h{display:flex;justify-content:space-between;font-size:15.5px;gap:10px}
+#hy .row .h b{font-weight:600;white-space:nowrap}
+#hy .meter{height:6px;background:var(--soft);border-radius:3px;margin-top:8px;overflow:hidden}
+#hy .meter i{display:block;height:100%;background:var(--brand);border-radius:3px;width:0;transition:width .9s ease}
+#hy .row p{font-size:15px;margin-top:2px}
+#hy .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#hy .chip{background:var(--soft);border-radius:16px;padding:12px 14px}
+#hy .chip small{display:block;font-size:12px;color:var(--muted)}
+#hy .chip b{display:block;font-weight:600;font-size:17px;line-height:1.25;margin-top:2px}
+#hy .quote-box{background:var(--lavande-bg);border-radius:20px;padding:16px 18px;margin-top:12px}
+#hy .quote-box small{display:block;font-size:12.5px;color:#55506B;margin-bottom:4px}
+#hy .quote-box p{color:var(--ink);font-size:15.5px}
+/* Didier + lecteur */
+#hy .guide{background:var(--soft);border-radius:22px;padding:20px;margin-top:16px}
+#hy .guide .id{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+#hy .guide img{width:60px;height:60px;border-radius:50%;object-fit:cover;object-position:50% 18%}
+#hy .guide b{display:block;font-weight:600;font-size:17px}
+#hy .guide span{font-size:13.5px;color:var(--muted)}
+#hy .guide p{font-size:15.5px}
+#hy .player{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px 14px;margin-top:14px;cursor:pointer;border:1.5px solid var(--line);width:100%;text-align:left!important;font-family:inherit}
+#hy .play{width:44px;height:44px;border-radius:50%;background:var(--brand)!important;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#hy .play svg{width:18px;height:18px;display:block}
+#hy .play svg *{fill:#fff}
+#hy .player small{display:block;font-size:12.5px;color:var(--muted)}
+#hy .player b{display:block;font-weight:600;font-size:15px;line-height:1.3;color:var(--ink)}
+#hy .player .track{height:4px;background:var(--soft);border-radius:2px;margin-top:7px;overflow:hidden}
+#hy .player .track i{display:block;height:100%;width:0;background:var(--brand)}
+/* programme */
+#hy .phases{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+#hy .phases span{flex-shrink:0;font-size:13.5px;padding:8px 14px;border-radius:999px;background:var(--soft);color:var(--muted)}
+#hy .phases span.on{background:var(--ink);color:#fff}
+#hy .phases span{cursor:pointer;border:0;font-family:inherit}
+#hy .railnav{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+#hy .railnav small{font-size:13px;color:var(--muted)}
+#hy .arr{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:400 22px/1 'Lexend',sans-serif;cursor:pointer;margin-left:8px;display:inline-flex;align-items:center;justify-content:center;padding:0 0 2px}
+#hy .arr:disabled{opacity:.3;cursor:default}
+#hy .rail{display:flex;gap:12px;overflow-x:auto;padding:0 20px 4px;margin:0 -20px;scroll-snap-type:x mandatory;scroll-padding-left:20px;scrollbar-width:none}
+#hy .rail::-webkit-scrollbar,#hy .phases::-webkit-scrollbar{display:none}
+#hy .session{flex:0 0 200px;scroll-snap-align:start;border-radius:20px;padding:14px;display:flex;flex-direction:column}
+#hy .session svg{width:100%;height:92px;display:block;margin-bottom:6px}
+#hy .session small{font-size:12.5px;color:#55605A}
+#hy .session b{font-weight:600;font-size:15.5px;line-height:1.3;margin-top:2px}
+#hy .lav{background:var(--lavande-bg)}#hy .pec{background:var(--peche-bg)}#hy .sag{background:var(--sauge-bg)}#hy .bru{background:var(--brume-bg)}
+#hy .rythme{display:flex;gap:14px;align-items:center;background:var(--sauge-bg);border-radius:20px;padding:16px;margin-top:14px}
+#hy .rythme svg{width:70px;height:58px;flex-shrink:0}
+#hy .rythme b{display:block;font-weight:600;font-size:16px;line-height:1.3}
+#hy .rythme p{font-size:14.5px;color:#3E5248;margin-top:2px}
+/* offre */
+#hy .offer{border:2px solid var(--brand);border-radius:24px;padding:22px 20px 20px;position:relative;margin-top:18px;background:#fff}
+#hy .offer .tag{position:absolute;top:-13px;left:18px;background:var(--brand);color:#fff;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px}
+#hy .offer .name{font-size:13.5px;color:var(--muted)}
+#hy .price{display:flex;align-items:baseline;gap:8px;margin:4px 0 2px;flex-wrap:wrap}
+#hy .price b{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1}
+#hy .price span{font-size:15px;color:var(--muted)}
+#hy .price s{font-size:15px;color:var(--muted);opacity:.7}
+#hy .bill{font-size:14px;color:var(--muted);margin-bottom:14px}
+#hy .tl{display:flex;flex-direction:column;gap:10px;margin:14px 0 6px}
+#hy .tl div{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--muted)}
+#hy .tl i{width:28px;height:28px;border-radius:50%;background:var(--sauge-bg);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;flex-shrink:0;color:var(--brand);font-weight:600}
+#hy .tl b{color:var(--ink);font-weight:600}
+#hy .incl{list-style:none;margin:14px 0 6px;display:flex;flex-direction:column;gap:8px}
+#hy .incl li{display:flex;gap:10px;font-size:15px;line-height:1.45}
+#hy .incl li::before{content:'✓';color:var(--brand);font-weight:700;flex-shrink:0}
+#hy .incl li.wa{background:var(--sauge-bg);border-radius:12px;padding:9px 12px;margin:2px -4px}
+#hy .offer .btn{margin-top:14px}
+#hy .anchor{display:flex;gap:12px;align-items:center;margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;font-size:14px;color:var(--muted)}
+#hy .anchor b{color:var(--ink);font-weight:600}
+#hy .anchor svg{width:50px;height:44px;flex-shrink:0}
+#hy .offer2{border:1.5px solid var(--line);border-radius:20px;padding:16px 18px;margin-top:14px}
+#hy .offer2 .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#hy .offer2 .h b{font-size:17px;font-weight:600}
+#hy .offer2 .h span{font-size:20px;font-weight:600;white-space:nowrap}
+#hy .offer2 p{font-size:14px;margin:4px 0 12px}
+#hy .secure{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin-top:14px}
+/* avis */
+#hy .review{border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:12px}
+#hy .review p{font-size:15.5px;color:var(--ink)}
+#hy .review .who{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-top:10px}
+#hy .stars{color:#E8A020;letter-spacing:1px;font-size:14px}
+#hy .disc{font-size:12.5px;color:var(--muted);margin-top:10px;text-align:center}
+/* faq */
+#hy details{border:1px solid var(--line);border-radius:16px;margin-top:10px;padding:0 16px}
+#hy summary{list-style:none;cursor:pointer;padding:15px 0;font-weight:600;font-size:15.5px;display:flex;justify-content:space-between;gap:10px}
+#hy summary::-webkit-details-marker{display:none}
+#hy summary::after{content:'+';color:var(--brand);font-size:20px;line-height:1}
+#hy details[open] summary::after{content:'−'}
+#hy details p{padding-bottom:15px;font-size:15px}
+#hy .foot{margin-top:40px;text-align:center;font-size:12px;color:var(--muted);line-height:1.6}
+#hy .foot a{color:var(--muted)}
+/* barre fixe */
+#hy .sticky{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .3s ease;z-index:50}
+#hy .sticky.on{transform:none}
+#hy .sticky-in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+#hy .sticky-in div{flex:1;font-size:13px;color:var(--muted);line-height:1.35}
+#hy .sticky-in div b{display:block;color:var(--ink);font-size:15px;font-weight:600}
+#hy .sticky .btn{width:auto;height:46px;padding:0 18px;font-size:15px;white-space:nowrap}
+#hy [hidden]{display:none!important}
+@media(min-width:600px){#hy h1{font-size:32px}#hy h2{font-size:24px}}
+@media(prefers-reduced-motion:reduce){#hy .meter i{transition:none}#hy .sticky{transition:none}}
+/* ---- ajouts tabac ---- */
+#hy.m-lp [data-m]:not([data-m~="lp"]),#hy.m-direct [data-m]:not([data-m~="direct"]),#hy.m-quiz [data-m]:not([data-m~="quiz"]){display:none!important}
+#hy .pill{display:inline-block;background:var(--peche-bg);color:#8A4A2E;font-size:13px;font-weight:600;padding:6px 13px;border-radius:999px;margin:6px 0 12px}
+#hy .hero-art{border-radius:24px;background:var(--sauge-bg);padding:18px 12px 12px;margin-top:24px}
+#hy .hero-art>svg{width:100%;height:200px;display:block}
+#hy .hero-art .player{border:0;margin-top:8px}
+#hy .video{position:relative;padding-top:56.25%;border-radius:18px;overflow:hidden;margin-top:14px;background:#1D2321}
+#hy .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* vidéo de la page d'entrée, affichée directement */
+#hy .vsl{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:18px;overflow:hidden;cursor:pointer;background:#1D2321;margin:4px 0 16px}
+#hy .vsl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#hy .vsl .son{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:9px;white-space:nowrap;background:var(--brand);color:#fff;font:600 16px/1 'Lexend',sans-serif;padding:14px 20px 14px 16px;border-radius:999px;box-shadow:0 0 0 5px rgba(255,255,255,.35)}
+#hy .vsl .son svg{width:20px;height:20px;display:block}
+#hy .vsl .son svg *{fill:#fff}
+#hy .video.haut{margin:4px 0 16px}
+#hy .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#hy .tile{border-radius:20px;padding:12px 14px 16px}
+#hy .tile svg{width:100%;height:88px;display:block;margin-bottom:6px}
+#hy .tile b{display:block;font-weight:600;font-size:15.5px;line-height:1.3}
+#hy .tile p{font-size:14px;line-height:1.45;color:#55605A;margin-top:3px}
+#hy .calc{border:1.5px solid var(--line);border-radius:22px;padding:18px}
+#hy .calc label{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-top:12px}
+#hy .calc label:first-child{margin-top:0}
+#hy .calc label b{color:var(--ink);font-weight:600}
+#hy .calc input{width:100%;accent-color:var(--brand);height:30px;cursor:pointer;margin:0}
+#hy .calc .res{display:flex;align-items:center;gap:14px;background:var(--peche-bg);border-radius:18px;padding:12px 16px;margin-top:14px}
+#hy .calc .res svg{width:70px;height:58px;flex-shrink:0}
+#hy .calc .res b{display:block;font-size:28px;font-weight:600;line-height:1.1;letter-spacing:-.02em}
+#hy .calc .res span{font-size:14px;color:#6B5548}
+#hy .offer .price s{font-size:24px}
+/* promotion : tout ce qui porte .js-promo disparaît quand promo : false */
+#hy .promo{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;background:var(--brand);color:#fff;padding:12px 16px;font-size:15px;line-height:1.35;text-align:center;margin-bottom:14px}
+#hy .promo b{font-weight:600}
+#hy .off{display:inline-block;background:#F4C9B5;color:#1D2321;font-weight:600;border-radius:999px;padding:3px 10px;font-size:14px;line-height:1.35;white-space:nowrap}
+#hy .hero-prix{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:var(--peche-bg);border-radius:20px;padding:14px 16px;margin-top:20px}
+#hy .hero-prix b{font-size:32px;font-weight:600;line-height:1;letter-spacing:-.02em}
+#hy .hero-prix s{font-size:19px;color:var(--muted)}
+#hy .offer .eco{display:inline-block;background:var(--peche-bg);border-radius:12px;padding:8px 12px;margin:8px 0 4px;font-size:14.5px;color:var(--ink)}
+#hy .offer .eco b{font-weight:600}
+#hy .offer .tag{font-size:14px;padding:6px 14px;top:-16px}
+#hy .cmp .nous strong s{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+#hy .sticky .off{font-size:12.5px;padding:2px 8px;margin-left:2px}
+#hy .cmp{display:flex;flex-direction:column;gap:8px}
+#hy .cmp>div{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:18px;padding:12px 14px}
+#hy .cmp svg{width:48px;height:40px;flex-shrink:0}
+#hy .cmp>div>span{flex:1;min-width:0}
+#hy .cmp b{display:block;font-weight:600;font-size:15.5px;line-height:1.3}
+#hy .cmp p{font-size:13.5px;line-height:1.35;color:var(--muted);margin-top:2px}
+#hy .cmp strong{font-weight:600;font-size:16px;line-height:1.2;text-align:right;white-space:nowrap}
+#hy .cmp strong small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
+#hy .cmp strong.txt{font-size:13px;white-space:normal;width:104px}
+#hy .cmp .nous{background:var(--sauge-bg);border:2px solid var(--brand);padding:16px 14px;margin-top:4px}
+#hy .cmp .nous strong{font-size:24px;color:var(--brand)}
+#hy .garantie{display:flex;gap:14px;align-items:center;background:var(--sauge-bg);border-radius:20px;padding:16px;margin-top:14px}
+#hy .garantie svg{width:66px;height:55px;flex-shrink:0}
+#hy .garantie b{display:block;font-weight:600;font-size:16px;line-height:1.3}
+#hy .garantie p{font-size:14px;line-height:1.45;color:#55605A;margin-top:4px}
+#hy .steps{display:flex;flex-direction:column;gap:10px}
+#hy .steps div{display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:18px;padding:14px 16px}
+#hy .steps svg{width:58px;height:48px;flex-shrink:0}
+#hy .steps b{display:block;font-weight:600;font-size:16px;line-height:1.3}
+#hy .steps p{font-size:14.5px;margin-top:2px}
+@media(max-width:360px){#hy .grid{grid-template-columns:1fr}}
+</style>
+
+<div id="hy" class="m-direct">
+  <div class="promo js-promo"><b>Offre bonnes résolutions</b><span class="off js-off"></span><span><b class="js-prix"></b> au lieu de <s class="js-ref"></s></span></div>
+  <main class="wrap">
+    <div class="art" id="hy-art" data-m="quiz"></div>
+    <span class="pill" id="hy-pill" data-m="lp direct"></span>
+    <h1 id="hy-h1" data-m="quiz">Votre bilan est prêt. Voici ce qui vous retient à la cigarette.</h1>
+    <h1 data-m="lp direct">Fumer est devenu un réflexe. Un réflexe, ça se désapprend.</h1>
+    <p class="lead" id="hy-lead" data-m="quiz">Vos réponses montrent où se joue vraiment la bataille, et ce n'est pas dans votre volonté.</p>
+    <button class="vsl js-video" type="button" data-m="lp" aria-label="Lancer la vidéo de Didier, 3 minutes"><img src="https://diag.hypnotyse.com/assets/video-tabac.jpg" alt="Didier Cantié, infirmier anesthésiste et ancien fumeur" width="1120" height="630"><span class="son"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Regarder la vidéo · 3 min</span></button>
+    <p class="lead" data-m="lp">Le café, la pause, le coup de stress : la main part vers le paquet avant même d'y penser. Faites votre bilan gratuit et voyez ce qui vous retient vraiment.</p>
+    <p class="lead" data-m="direct">Le café, la pause, le coup de stress : la main part vers le paquet avant même d'y penser. 11 séances d'hypnose audio, guidées par Didier, infirmier anesthésiste et ancien fumeur, pour que l'envie perde de sa force.</p>
+
+    <div class="report" id="hy-report" data-m="quiz" hidden>
+      <div class="row" id="hy-r-dep" hidden><div class="h"><span>Dépendance à la nicotine</span><b id="hy-s-dep"></b></div><div class="meter"><i id="hy-m-dep"></i></div></div>
+      <div class="row" id="hy-row-moments" hidden><div class="h"><span>Vos moments à risque</span></div><p id="hy-moments"></p></div>
+      <div class="row" id="hy-row-frein" hidden><div class="h"><span>Ce qui vous retient</span></div><p id="hy-frein"></p></div>
+    </div>
+    <div class="chips" id="hy-chips" data-m="quiz" hidden>
+      <div class="chip"><small>Votre consommation</small><b id="hy-c-conso"></b></div>
+      <div class="chip"><small>Vous fumez depuis</small><b id="hy-c-duree"></b></div>
+    </div>
+    <div class="quote-box" id="hy-quote" data-m="quiz" hidden><small>Ce qui vous donne envie d'arrêter</small><p id="hy-quote-txt"></p></div>
+    <div class="quote-box" id="hy-forte" data-m="quiz" style="background:var(--peche-bg)" hidden><p>Votre dépendance est forte. Parlez aussi de votre arrêt à votre médecin ou à un tabacologue, ou appelez le 39 89 (Tabac info service). Le programme peut venir en complément.</p></div>
+
+    <a class="btn" href="#" data-cta="quiz" data-m="lp">Faire mon bilan gratuit</a>
+    <p class="meta" data-m="lp">15 questions · 2 minutes</p>
+    <div class="hero-prix" data-m="direct quiz"><b class="js-prix"></b><s class="js-ref"></s><span class="off js-promo js-off"></span></div>
+    <a class="btn" href="#hy-offre" data-cta="haut" data-m="direct quiz" style="margin-top:12px">Je veux arrêter de fumer</a>
+    <p class="meta" data-m="direct quiz">Paiement unique · satisfait ou remboursé 30 jours</p>
+
+    <div class="hero-art" data-m="direct">
+      <svg viewBox="0 0 320 170"><use href="#hg-ondes" x="60" y="118" width="200" height="50"/><use href="#hg-galet" x="100" y="22" width="120" height="100" style="color:#fff"/><use href="#hg-calme" x="100" y="22" width="120" height="100"/><use href="#hg-casque" x="100" y="22" width="120" height="100"/><use href="#hg-soleil" x="238" y="14" width="36" height="36"/><use href="#hg-clope" x="30" y="104" width="62" height="31"/></svg>
+      <button class="player js-video" type="button"><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span style="flex:1"><small>Vidéo · 3 min</small><b>Didier vous présente la méthode</b></span></button>
+    </div>
+
+    <section class="sec" data-m="lp direct">
+      <h2>Vous vous reconnaissez ?</h2>
+      <p class="lead">Ce ne sont pas des envies au hasard. Ce sont des rendez-vous que votre cerveau a appris.</p>
+      <div class="grid">
+        <div class="tile pec"><svg viewBox="0 0 120 100"><use href="#hg-galet" x="14" y="18" width="92" height="78" style="color:#fff"/><use href="#hg-envie" x="14" y="18" width="92" height="78"/><use href="#hg-tasse" x="86" y="4" width="34" height="34"/></svg><b>Le café du matin</b><p>Sans elle, il n'a plus tout à fait le même goût.</p></div>
+        <div class="tile lav"><svg viewBox="0 0 120 100"><use href="#hg-galet" x="14" y="18" width="92" height="78" style="color:#fff"/><use href="#hg-tendu" x="14" y="18" width="92" height="78"/></svg><b>Le coup de stress</b><p>Elle calme deux minutes, puis la tension revient.</p></div>
+        <div class="tile bru"><svg viewBox="0 0 120 100"><use href="#hg-galet" x="14" y="18" width="92" height="78" style="color:#fff"/><use href="#hg-content" x="14" y="18" width="92" height="78"/><use href="#hg-bulle" x="86" y="2" width="34" height="34"/></svg><b>La pause à plusieurs</b><p>Tout le monde sort, alors vous suivez.</p></div>
+        <div class="tile sag"><svg viewBox="0 0 120 100"><use href="#hg-galet" x="14" y="18" width="92" height="78" style="color:#fff"/><use href="#hg-dort" x="14" y="18" width="92" height="78"/><use href="#hg-lune" x="90" y="4" width="28" height="28"/></svg><b>La dernière du soir</b><p>La dernière, puis encore une dernière.</p></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2 id="hy-why-t">Pourquoi la volonté ne suffit pas</h2>
+      <p class="lead">Chaque cigarette a renforcé le même lien : une situation, un geste, un soulagement. Au bout de quelques années, ce lien se déclenche tout seul. Les patchs agissent sur la nicotine. L'hypnose travaille sur le réflexe, dans un état de détente profonde, pour que l'envie perde de sa force.</p>
+      <div class="guide">
+        <div class="id">
+          <img src="https://d1yei2z3i6k35z.cloudfront.net/5753843/6772f75427e33_didier.png" alt="Didier Cantié">
+          <div><b>Didier Cantié</b><span>Infirmier anesthésiste, ancien fumeur</span></div>
+        </div>
+        <p><b>« Pendant 15 ans, j'ai fumé un paquet et demi par jour. »</b>Didier pratique l'hypnose depuis plus de 20 ans, au bloc opératoire et auprès des soignants qu'il forme. Il a enregistré lui-même chaque séance et vous suit sur WhatsApp.</p>
+        <div data-m="quiz"><button class="player js-video" type="button"><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span style="flex:1"><small>Vidéo · 3 min</small><b>Didier vous présente la méthode</b></span></button></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>Ce que vous allez écouter</h2>
+      <p class="lead">11 séances et un bonus, à raison d'une par jour. Les premières vous préparent, les suivantes vous aident à tenir. Rien ne se joue sur une seule séance : c'est l'ensemble qui compte.</p>
+      <div class="phases" id="hy-phases"></div>
+      <div class="rail" id="hy-rail"></div>
+      <div class="railnav"><small id="hy-railhint"></small><span><button class="arr" id="hy-prev" type="button" aria-label="Séances précédentes">‹</button><button class="arr" id="hy-next" type="button" aria-label="Séances suivantes">›</button></span></div>
+      <div class="rythme">
+        <svg viewBox="0 0 120 100"><use href="#hg-galet" x="14" y="18" width="92" height="78" style="color:#fff"/><use href="#hg-calme" x="14" y="18" width="92" height="78"/><use href="#hg-casque" x="14" y="18" width="92" height="78"/></svg>
+        <div><b id="hy-ry-t">Votre rythme : une séance par jour, au casque</b><p>Environ 20 minutes, au calme, au moment qui vous convient. Vous réécoutez ensuite celles qui vous aident le plus.</p></div>
+      </div>
+    </section>
+
+    <section class="sec" data-m="lp">
+      <h2>Comment ça se passe</h2>
+      <p class="lead">Vous commencez par comprendre vos propres déclencheurs.</p>
+      <div class="steps">
+        <div><svg viewBox="0 0 120 100"><use href="#hg-galet" x="14" y="18" width="92" height="78" style="color:#CEC7EF"/><use href="#hg-envie" x="14" y="18" width="92" height="78"/></svg><span><b>Votre bilan gratuit</b><p>Quelques questions sur vos habitudes, en 2 minutes.</p></span></div>
+        <div><svg viewBox="0 0 120 100"><use href="#hg-galet" x="14" y="18" width="92" height="78" style="color:#F4C9B5"/><use href="#hg-content" x="14" y="18" width="92" height="78"/></svg><span><b>Vos résultats</b><p>Ce qui déclenche vos cigarettes, et par où commencer.</p></span></div>
+        <div><svg viewBox="0 0 120 100"><use href="#hg-galet" x="14" y="18" width="92" height="78" style="color:#BCD9C5"/><use href="#hg-calme" x="14" y="18" width="92" height="78"/><use href="#hg-casque" x="14" y="18" width="92" height="78"/></svg><span><b>Vos premières séances</b><p>Si le programme vous parle, vous commencez le soir même, avec 30 jours pour vous faire rembourser.</p></span></div>
+      </div>
+    </section>
+
+    <section class="sec" id="hy-cout" data-m="direct quiz">
+      <h2>Ce que le tabac vous coûte</h2>
+      <p class="lead">Déplacez les curseurs pour voir votre budget.</p>
+      <div class="calc">
+        <label for="hy-k-cig"><span>Cigarettes par jour</span><b id="hy-k-cigv"></b></label>
+        <input id="hy-k-cig" type="range" min="1" max="40" step="1" value="10">
+        <label for="hy-k-prix"><span>Prix du paquet de 20</span><b id="hy-k-prixv"></b></label>
+        <input id="hy-k-prix" type="range" min="10" max="16" step="0.5" value="12.5">
+        <div class="res"><svg viewBox="0 0 120 100"><use href="#hg-galet" x="14" y="18" width="92" height="78" style="color:#F4C9B5"/><use href="#hg-tendu" x="14" y="18" width="92" height="78"/></svg><div><b id="hy-k-an"></b><span>par an, soit <span id="hy-k-mois"></span> par mois</span></div></div>
+      </div>
+    </section>
+
+    <section class="sec" data-m="direct quiz">
+      <h2>Combien coûtent les autres méthodes ?</h2>
+      <p class="lead">Comparez avant de choisir.</p>
+      <div class="cmp">
+        <div><svg viewBox="0 0 120 100"><use href="#hg-galet" x="14" y="18" width="92" height="78" style="color:#BFD4E8"/><use href="#hg-tendu" x="14" y="18" width="92" height="78"/></svg><span><b>Laser</b><p>Une seule séance</p></span><strong>150 à 200 €</strong></div>
+        <div><svg viewBox="0 0 120 100"><use href="#hg-galet" x="14" y="18" width="92" height="78" style="color:#EAD9C2"/><use href="#hg-calme" x="14" y="18" width="92" height="78"/></svg><span><b>Hypnose en cabinet</b><p>Le prix d'une séance</p></span><strong>60 à 100 €</strong></div>
+        <div><svg viewBox="0 0 120 100"><use href="#hg-galet" x="14" y="18" width="92" height="78" style="color:#CEC7EF"/><use href="#hg-envie" x="14" y="18" width="92" height="78"/></svg><span><b>Patchs et gommes</b><p>Pour le manque physique, compatibles avec le programme</p></span><strong class="txt">Remboursés à 65 % sur ordonnance</strong></div>
+        <div id="hy-cmp-tabac"><svg viewBox="0 0 120 100"><use href="#hg-galet" x="14" y="18" width="92" height="78" style="color:#F4C9B5"/><use href="#hg-tendu" x="14" y="18" width="92" height="78"/></svg><span><b>Continuer à fumer</b><p id="hy-cmp-cig"></p></span><strong><span id="hy-cmp-mois"></span><small>chaque mois</small></strong></div>
+        <div class="nous"><svg viewBox="0 0 120 100"><use href="#hg-galet" x="14" y="18" width="92" height="78" style="color:#fff"/><use href="#hg-content" x="14" y="18" width="92" height="78"/><use href="#hg-casque" x="14" y="18" width="92" height="78"/></svg><span><b>Programme Hypnotyse</b><p>11 séances et un bonus, à vie</p></span><strong><s class="js-ref"></s><span class="js-prix"></span><small>une seule fois</small></strong></div>
+      </div>
+      <p class="disc">Prix courants relevés en décembre 2026. Nous comparons les prix, pas l'efficacité des méthodes.</p>
+    </section>
+
+    <section class="sec" id="hy-offre" data-m="direct quiz">
+      <h2>Un seul prix. Un seul paiement.</h2>
+      <p class="lead">Tout le programme, à vie. Pas d'abonnement, rien d'autre à payer.</p>
+
+      <div class="offer">
+        <span class="tag" id="hy-tag"></span>
+        <div class="name">Programme complet Arrêt du tabac</div>
+        <div class="price"><b class="js-prix"></b><s class="js-ref"></s></div>
+        <div class="eco js-promo">Vous économisez <b class="js-eco"></b></div>
+        <div class="bill">Paiement unique, sans abonnement</div>
+        <ul class="incl">
+          <li>11 séances d'hypnose enregistrées par Didier</li>
+          <li>Une séance bonus pour ne pas compenser par la nourriture</li>
+          <li>Accès immédiat et à vie, sur téléphone, tablette et ordinateur</li>
+          <li class="wa">Suivi personnalisé sur WhatsApp pendant le programme</li>
+        </ul>
+        <a class="btn" href="#" data-cta="offre">Je veux arrêter de fumer</a>
+        <p class="meta">Carte ou PayPal · première séance ce soir</p>
+      </div>
+
+      <div class="garantie">
+        <svg viewBox="0 0 120 100"><use href="#hg-galet" x="14" y="18" width="92" height="78" style="color:#fff"/><use href="#hg-content" x="14" y="18" width="92" height="78"/></svg>
+        <span><b>Satisfait ou remboursé pendant 30 jours</b><p>Le programme dure 12 jours : vous avez le temps de le suivre en entier. S'il ne vous convient pas, un email à contact@hypnotyse.com suffit et nous vous remboursons.</p></span>
+      </div>
+
+      <div class="anchor" id="hy-anc">
+        <svg viewBox="0 0 120 100"><use href="#hg-galet" x="20" y="36" width="80" height="66" style="color:var(--sable)"/><use href="#hg-galet" x="30" y="12" width="62" height="52" style="color:var(--brume)"/><use href="#hg-galet" x="38" y="-6" width="46" height="38" style="color:var(--sauge)"/><use href="#hg-content" x="38" y="-6" width="46" height="38"/></svg>
+        <span>Le programme coûte le prix d'environ <b id="hy-paquets"></b> de cigarettes.</span>
+      </div>
+      <div class="secure"><span>🔒 Paiement sécurisé</span><span>Carte, PayPal</span><span>Sans abonnement</span></div>
+    </section>
+
+    <section class="sec">
+      <h2>Ils l'ont suivi</h2>
+      <p class="lead">Avis de membres du programme.</p>
+      <div class="review"><span class="stars">★★★★★</span><p>« J'ai toujours cru que je n'arriverais pas à m'arrêter. En fait, je n'avais juste pas la bonne méthode. Hypnotyse m'a libéré du tabac sans stress. »</p><div class="who"><span>Jean, 45 ans</span></div></div>
+      <div class="review"><span class="stars">★★★★★</span><p>« Je suis passée de 26 cigarettes par jour à 0. Je suis plus détendue et je redoute moins d'être en soirée avec mes amis. Je vais continuer les séances pour ne plus jamais retomber. Merci ! »</p><div class="who"><span>Laurette</span></div></div>
+      <p class="disc">Les résultats varient d'une personne à l'autre.</p>
+    </section>
+
+    <section class="sec">
+      <h2>Vos questions</h2>
+      <details data-m="lp"><summary>C'est quoi, le bilan gratuit ?</summary><p>Quelques questions sur vos habitudes, vos déclencheurs et vos tentatives passées. À la fin, vous recevez vos résultats et le programme qui y répond. Vous ne payez rien et vous ne vous engagez à rien.</p></details>
+      <details data-m="direct quiz"><summary>Est-ce un abonnement ?</summary><p>Non. Vous payez une seule fois et vous gardez l'accès à vie. Il n'y a aucun prélèvement ensuite.</p></details>
+      <details><summary>J'ai déjà essayé d'arrêter plusieurs fois. Pourquoi ce serait différent ?</summary><p>Tenir par la volonté, c'est lutter contre l'envie à chaque fois qu'elle arrive. Ici, vous travaillez sur ce qui la déclenche : le café, le stress, le geste, les autres fumeurs. Vos tentatives passées ne sont pas des échecs, elles vous ont appris où ça coince.</p></details>
+      <details><summary>Est-ce que je dois arrêter avant de commencer ?</summary><p>Non. Les premières séances préparent le terrain, pendant que vous observez vos habitudes. Ensuite, vous avancez à votre rythme : rien ne se joue sur une seule séance.</p></details>
+      <details><summary>Je n'ai jamais essayé l'hypnose. Je garde le contrôle ?</summary><p>Oui, du début à la fin. Vous écoutez, vous suivez la voix de Didier, et vous pouvez ouvrir les yeux quand vous voulez. Aucune expérience n'est nécessaire.</p></details>
+      <details><summary>J'ai peur de prendre du poids.</summary><p>C'est une crainte fréquente. Une séance bonus est consacrée à ce sujet, pour ne pas remplacer la cigarette par le grignotage.</p></details>
+      <details><summary>C'est compatible avec un patch ou un traitement ?</summary><p>Le programme est uniquement audio, il ne remplace aucun traitement. Continuez ce que votre médecin ou votre pharmacien vous a conseillé et parlez-leur de votre démarche, surtout en cas de grossesse ou de problème de santé.</p></details>
+      <details data-m="direct quiz"><summary>Et si ça ne marche pas pour moi ?</summary><p>Tout le monde ne réagit pas à l'hypnose de la même façon. Vous avez 30 jours après l'achat pour demander votre remboursement par email à contact@hypnotyse.com. Le programme dure 12 jours, vous avez donc le temps de le suivre en entier.</p></details>
+      <details data-m="direct quiz"><summary>À quoi sert le numéro WhatsApp ?</summary><p>À votre suivi. Didier et l'équipe répondent à vos questions et vous aident à tenir le rythme. Il n'est jamais utilisé pour de la publicité.</p></details>
+    </section>
+
+    <section class="sec">
+      <a class="btn" href="#" data-cta="quiz" data-m="lp">Faire mon bilan gratuit</a>
+      <p class="meta" data-m="lp">15 questions · 2 minutes</p>
+      <a class="btn" href="#" id="hy-cta-bas" data-cta="bas" data-m="direct quiz">Je veux arrêter de fumer</a>
+      <p class="meta" data-m="direct quiz"><s class="js-ref"></s> <b class="js-prix" style="font-weight:600;color:var(--ink)"></b> en une fois · satisfait ou remboursé 30 jours</p>
+    </section>
+
+    <div class="foot">
+      Hypnotyse · <a href="https://hypnotyse.com/cgv" target="_blank" rel="nofollow">CGV</a> · <a href="https://hypnotyse.com/mentions-legales/" target="_blank" rel="nofollow">Mentions légales</a><br>
+      Ce programme ne remplace pas un avis médical. En cas de forte dépendance, parlez-en à votre médecin ou appelez le 39 89 (Tabac info service). Il ne convient pas aux personnes souffrant de troubles psychiques sévères.
+    </div>
+  </main>
+
+  <div class="sticky" id="hy-sticky">
+    <div class="sticky-in" data-m="lp"><div><b>Bilan gratuit</b>2 minutes</div><a class="btn" href="#" data-cta="quiz">Commencer</a></div>
+    <div class="sticky-in" data-m="direct quiz"><div><b><span class="js-prix"></span> <s class="js-ref" style="font-weight:400;color:var(--muted)"></s> <span class="off js-promo js-off"></span></b>Paiement unique, accès à vie</div><a class="btn" href="#" id="hy-cta-sticky" data-cta="sticky">Commencer</a></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  /* ===================== RÉGLAGES ===================== */
+  var MODE = (document.getElementById('hy').className.match(/m-(\w+)/) || [])[1]; /* se règle sur la classe de #hy */
+  var CFG = {
+    pastille : 'Votre résolution 2027', /* vide = masquée, à retirer après janvier */
+    lien_quiz : 'https://diag.hypnotyse.com/tabac',
+    lien_paiement: 'https://app.hypnotyse.com/paiement-tabac',
+    promo : true, /* true = offre en cours. Pour l'arrêter : écrire false ici, sur les 4 pages, et changer le tarif dans systeme.io */
+    prix : 97, /* prix pendant l'offre, égal au tarif systeme.io */
+    prix_ref : 139, /* prix normal : barré pendant l'offre, affiché seul ensuite */
+    video : 'UiM70y7Gr6s'
+  };
+  /* ==================================================== */
+  var SB_URL = 'https://ydyogdzwdudmuzbpsozz.supabase.co';
+  var SB_KEY = 'sb_publishable_W8FTMb_XDkEKO4XbRRB7CQ_YJEURUS-';
+  var PAGE = { lp: 'lp_tabac', direct: 'programme_tabac', quiz: 'res_tabac' }[MODE], VARIANT = { lp: 'quiz', direct: 'direct', quiz: 'quiz' }[MODE];
+
+  document.querySelectorAll('#hy [data-m]').forEach(function(e){ if (e.getAttribute('data-m').split(' ').indexOf(MODE) < 0) e.remove(); });
+
+  /* ---- galets : symboles SVG ---- */
+  var sprite = document.createElement('div'); sprite.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  sprite.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg"><defs>'
+    + '<symbol id="hg-galet" viewBox="0 0 120 100"><ellipse cx="62" cy="93" rx="36" ry="4" fill="#1D2321" opacity=".07"/><path d="M17 60C14 37 38 19 64 19c28 0 47 16 45 39-2 22-22 32-48 32-27 0-41-9-44-30z" fill="currentColor"/><ellipse cx="45" cy="35" rx="15" ry="5.5" transform="rotate(-14 45 35)" fill="#fff" opacity=".38"/></symbol>'
+    + '<symbol id="hg-calme" viewBox="0 0 120 100"><g fill="none" stroke="#1D2321" stroke-width="3" stroke-linecap="round"><path d="M45 57q6 6 12 0"/><path d="M71 57q6 6 12 0"/><path d="M58 68q6 5 12 0"/></g><circle cx="42" cy="67" r="4.5" fill="#EE9C88" opacity=".55"/><circle cx="87" cy="67" r="4.5" fill="#EE9C88" opacity=".55"/></symbol>'
+    + '<symbol id="hg-dort" viewBox="0 0 120 100"><g fill="none" stroke="#1D2321" stroke-width="3" stroke-linecap="round"><path d="M45 59q6-5 12 0"/><path d="M71 59q6-5 12 0"/><path d="M61 70h6"/></g></symbol>'
+    + '<symbol id="hg-tendu" viewBox="0 0 120 100"><g fill="none" stroke="#1D2321" stroke-width="3" stroke-linecap="round"><path d="M46 55l9 3"/><path d="M82 55l-9 3"/><path d="M56 71q3-3 6 0t6 0t6 0"/></g><path d="M96 30c3 5 5 8 5 11a5 5 0 0 1-10 0c0-3 2-6 5-11z" fill="#9CC3E6"/></symbol>'
+    + '<symbol id="hg-envie" viewBox="0 0 120 100"><g fill="none" stroke="#1D2321" stroke-width="3" stroke-linecap="round"><circle cx="50" cy="57" r="3" fill="#1D2321"/><circle cx="78" cy="57" r="3" fill="#1D2321"/><path d="M58 70q6-2 12 0"/></g></symbol>'
+    + '<symbol id="hg-casque" viewBox="0 0 120 100"><path d="M27 52C27 16 95 16 95 52" fill="none" stroke="#1D2321" stroke-width="5" stroke-linecap="round"/><rect x="17" y="46" width="15" height="24" rx="6" fill="#1D2321"/><rect x="90" y="46" width="15" height="24" rx="6" fill="#1D2321"/></symbol>'
+    + '<symbol id="hg-lune" viewBox="0 0 40 40"><path d="M27 6a15 15 0 1 0 8 25A13 13 0 0 1 27 6z" fill="#F5C66B"/></symbol>'
+    + '<symbol id="hg-soleil" viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="#F5C66B"/><g stroke="#F5C66B" stroke-width="3" stroke-linecap="round"><path d="M20 3v4M20 33v4M3 20h4M33 20h4M8 8l3 3M29 29l3 3M8 32l3-3M29 11l3-3"/></g></symbol>'
+    + '<symbol id="hg-tv" viewBox="0 0 120 100"><rect x="18" y="8" width="84" height="50" rx="10" fill="#DCE7F2"/><rect x="26" y="16" width="68" height="34" rx="6" fill="#fff" opacity=".5"/></symbol>'
+    + '<symbol id="hg-ondes" viewBox="0 0 160 40"><g fill="none" stroke="#2E7D5E" stroke-width="2"><ellipse cx="80" cy="20" rx="34" ry="7" opacity=".55"/><ellipse cx="80" cy="20" rx="54" ry="11" opacity=".3"/><ellipse cx="80" cy="20" rx="74" ry="15" opacity=".15"/></g></symbol>'
+    + '<symbol id="hg-content" viewBox="0 0 120 100"><g fill="none" stroke="#1D2321" stroke-width="3" stroke-linecap="round"><path d="M45 58q6-7 12 0"/><path d="M71 58q6-7 12 0"/><path d="M55 67q9 10 18 0"/></g><circle cx="42" cy="68" r="4.5" fill="#EE9C88" opacity=".55"/><circle cx="87" cy="68" r="4.5" fill="#EE9C88" opacity=".55"/></symbol>'
+    + '<symbol id="hg-tasse" viewBox="0 0 40 40"><path d="M7 16h20v9a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8z" fill="#C8784A"/><path d="M27 18h3a4 4 0 0 1 0 9h-3" fill="none" stroke="#C8784A" stroke-width="3"/><path d="M13 11q-2-3 0-6M20 11q-2-3 0-6" fill="none" stroke="#BDB3A6" stroke-width="2" stroke-linecap="round"/></symbol>'
+    + '<symbol id="hg-clope" viewBox="0 0 60 30"><g transform="rotate(-8 30 20)"><rect x="4" y="16" width="16" height="8" rx="2" fill="#E3A870"/><path d="M20 16h13l3 4-3 4H20z" fill="#fff" stroke="#D9DCD8"/><path d="M40 13l12-4 3 7-12 4-1-4z" fill="#fff" stroke="#D9DCD8"/><path d="M52 9l3 7 2-1-3-7z" fill="#8B918D"/></g></symbol>'
+    + '<symbol id="hg-bulle" viewBox="0 0 40 40"><path d="M6 8h28v18H20l-7 7v-7H6z" fill="#fff" stroke="#BFD4E8" stroke-width="2" stroke-linejoin="round"/><g fill="#8FB0CF"><circle cx="14" cy="17" r="2"/><circle cx="20" cy="17" r="2"/><circle cx="26" cy="17" r="2"/></g></symbol>'
+    + '</defs></svg>';
+  document.body.appendChild(sprite);
+
+  
+  /* ---- outils ---- */
+  var $ = function(id){ return document.getElementById(id); };
+  var txt = function(id, v){ var e = $(id); if (e) e.textContent = v; };
+  var eur = function(n){ return n.toFixed(2).replace('.', ',').replace(/,00$/, '') + ' €'; };
+  var cap = function(s){ s = String(s || '').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
+  var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var fr = function(d){ return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); };
+
+  var q = new URLSearchParams(location.search);
+  var sid = q.get('sid') || '';
+  if (!/^[0-9a-f-]{36}$/i.test(sid)) sid = '';
+  var prenom = cap(q.get('prenom'));
+  var fbclid = q.get('fbclid') || '';
+  try { if (fbclid) localStorage.setItem('hy_fbclid', fbclid); else fbclid = localStorage.getItem('hy_fbclid') || ''; } catch(e){}
+
+  function rpc(name, body, keepalive){
+    return fetch(SB_URL + '/rest/v1/rpc/' + name, { method: 'POST', keepalive: !!keepalive,
+      headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  }
+  var once = {};
+  function track(event, meta, keepalive){
+    if (!sid) return;
+    if (event !== 'cta_click' && event !== 'faq_open') { if (once[event]) return; once[event] = true; }
+    try { rpc('funnel_track', { p_sid: sid, p_event: event, p_page: PAGE, p_variant: VARIANT, p_meta: meta || {} }, keepalive).catch(function(){}); } catch(e){}
+  }
+  function dl(ev, data){ try { window.dataLayer = window.dataLayer || []; window.dataLayer.push(Object.assign({ event: ev, session_id: sid, quiz_type: 'tabac' }, data || {})); } catch(e){} }
+
+  
+  /* ---- attribution : gardée sur l'appareil, relue par la page de paiement ---- */
+  try {
+    ['gclid', 'gbraid', 'wbraid'].forEach(function(k){ if (q.get(k)) localStorage.setItem('hy_' + k, q.get(k)); });
+    if (q.get('utm_source')) localStorage.setItem('hy_utm', JSON.stringify({ utm_source: q.get('utm_source'), utm_medium: q.get('utm_medium'), utm_campaign: q.get('utm_campaign'), utm_content: q.get('utm_content') }));
+  } catch(e){}
+  /* page directe : pas de quiz, donc un identifiant à elle pour suivre la visite jusqu'au paiement */
+  if (MODE === 'direct' && !sid) {
+    try { sid = localStorage.getItem('hy_sid_tabac_direct') || ''; } catch(e){}
+    if (!sid && window.crypto && crypto.randomUUID) { sid = crypto.randomUUID(); try { localStorage.setItem('hy_sid_tabac_direct', sid); } catch(e){} }
+  }
+  var pill = $('hy-pill'); if (pill) { if (CFG.pastille) pill.textContent = CFG.pastille; else pill.remove(); }
+
+  /* ---- prix, dates ---- */
+  var PROMO = CFG.promo === true, PRIX = PROMO ? CFG.prix : CFG.prix_ref, OFF = '-' + Math.round((1 - CFG.prix / CFG.prix_ref) * 100) + '\u00a0%';
+  document.querySelectorAll('#hy .js-prix').forEach(function(e){ e.textContent = eur(PRIX); });
+  document.querySelectorAll('#hy .js-ref').forEach(function(e){ if (PROMO) e.textContent = eur(CFG.prix_ref); else e.remove(); });
+  document.querySelectorAll('#hy .js-off').forEach(function(e){ e.textContent = OFF; });
+  document.querySelectorAll('#hy .js-eco').forEach(function(e){ e.textContent = eur(CFG.prix_ref - CFG.prix); });
+  if (!PROMO) document.querySelectorAll('#hy .js-promo').forEach(function(e){ e.remove(); });
+  if ($('hy-tag')) { if (PROMO) $('hy-tag').textContent = OFF + ' bonnes résolutions'; else $('hy-tag').remove(); }
+
+  /* ---- budget tabac ---- */
+  function budget(){
+    var c = $('hy-k-cig'), p = $('hy-k-prix'); if (!c) return;
+    var n = +c.value, px = +p.value, an = Math.round(n / 20 * px * 365 / 10) * 10; /* même arrondi que le quiz */
+    txt('hy-k-cigv', n); txt('hy-k-prixv', eur(px));
+    txt('hy-k-an', an.toLocaleString('fr-FR') + ' €'); txt('hy-k-mois', Math.round(an / 12).toLocaleString('fr-FR') + ' €');
+    txt('hy-paquets', Math.round(PRIX / px) + ' paquets');
+    txt('hy-cmp-cig', n + (n > 1 ? ' cigarettes' : ' cigarette') + ' par jour'); txt('hy-cmp-mois', Math.round(an / 12).toLocaleString('fr-FR') + ' €');
+  }
+  ['hy-k-cig', 'hy-k-prix'].forEach(function(id){ if ($(id)) $(id).addEventListener('input', budget); });
+  budget();
+
+  /* ---- programme : titres réels de la formation ---- */
+  var MIN = [31, 22, 19, 30, 24, 20, 11, 14, 19, 19, 21];
+  var PHASES = [
+    { nom: 'Se préparer', jours: [1, 4], seances: ['Aujourd\'hui est un jour à marquer d\'une pierre blanche', 'Le tabac est un piège qui se referme sur les fumeurs', 'La meilleure façon de redevenir non-fumeur', 'C\'est maintenant le bon moment pour retrouver ma vitalité'] },
+    { nom: 'Reprendre confiance', jours: [5, 8], seances: ['La nouvelle version de moi-même', 'J\'ai confiance dans mes capacités à faire le bon choix', 'J\'apprends à calmer mes émotions et mes pulsions', 'Je peux me faire pleinement confiance'] },
+    { nom: 'Rester libre', jours: [9, 11], seances: ['Mettre les voiles vers la liberté d\'être non-fumeur', 'Je passe au travers des sensations de manque', 'Je suis en paix car j\'ai fait le bon choix', 'Ne pas compenser la nicotine par la nourriture'] }
+  ];
+  var COLS = ['lav', 'pec', 'sag', 'bru'], FACES = ['hg-calme', 'hg-envie', 'hg-calme', 'hg-dort'];
+  var rail = $('hy-rail'), phasesEl = $('hy-phases'), curPhase = 0;
+  function card(jour, titre, i){
+    var bonus = jour > 11;
+    return '<div class="session ' + COLS[i % 4] + '"><svg viewBox="0 0 120 100"><use href="#hg-galet" x="22" y="4" width="76" height="64" style="color:#fff"/><use href="#' + (jour === 4 ? 'hg-content' : FACES[i % 4]) + '" x="22" y="4" width="76" height="64"/><use href="#hg-ondes" x="5" y="64" width="110" height="28"/></svg><small>' + (bonus ? 'Séance bonus' : 'Séance ' + jour + ' · ' + MIN[jour - 1] + ' min') + '</small><b>' + esc(titre) + '</b></div>';
+  }
+  function showPhase(n){
+    curPhase = n; var ph = PHASES[n];
+    rail.innerHTML = ph.seances.map(function(t, i){ return card(ph.jours[0] + i, t, i); }).join('');
+    rail.scrollTo({ left: 0 });
+    phasesEl.querySelectorAll('span').forEach(function(s, i){ s.classList.toggle('on', i === n); });
+    txt('hy-railhint', 'Séances ' + ph.jours[0] + ' à ' + ph.jours[1] + (n === 2 ? ' et bonus' : '') + ' · faites défiler');
+    updateArrows();
+  }
+  function updateArrows(){
+    var atStart = rail.scrollLeft < 10, atEnd = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 10;
+    $('hy-prev').disabled = atStart && curPhase === 0; $('hy-next').disabled = atEnd && curPhase === PHASES.length - 1;
+  }
+  phasesEl.innerHTML = PHASES.map(function(p, i){ return '<span role="button" tabindex="0">' + p.nom + '</span>'; }).join('');
+  phasesEl.querySelectorAll('span').forEach(function(s, i){ s.addEventListener('click', function(){ showPhase(i); }); });
+  $('hy-next').addEventListener('click', function(){
+    if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 10) { if (curPhase < PHASES.length - 1) showPhase(curPhase + 1); }
+    else rail.scrollBy({ left: 212, behavior: 'smooth' });
+  });
+  $('hy-prev').addEventListener('click', function(){
+    if (rail.scrollLeft < 10) { if (curPhase > 0) { showPhase(curPhase - 1); rail.scrollTo({ left: rail.scrollWidth }); } }
+    else rail.scrollBy({ left: -212, behavior: 'smooth' });
+  });
+  rail.addEventListener('scroll', updateArrows, { passive: true });
+  showPhase(0);
+
+  /* ---- liens : jamais l'email dans l'URL ---- */
+  function link(base){
+    var p = new URLSearchParams();
+    if (prenom) p.set('prenom', prenom); if (sid) p.set('sid', sid); if (fbclid) p.set('fbclid', fbclid);
+    if (MODE === 'direct') p.set('src', 'direct');
+    var s = p.toString(); return base + (s ? '?' + s : '');
+  }
+  function lienQuiz(){
+    var p = new URLSearchParams(location.search); if (fbclid) p.set('fbclid', fbclid); p.set('lp', 'lp-tabac');
+    return CFG.lien_quiz + '?' + p.toString();
+  }
+  document.querySelectorAll('#hy [data-cta]').forEach(function(a){
+    var c = a.getAttribute('data-cta');
+    if (c === 'quiz') a.href = lienQuiz(); else if (c !== 'haut') a.href = link(CFG.lien_paiement);
+  });
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('[data-cta]') : null; if (!a) return;
+    var c = a.getAttribute('data-cta');
+    if (c === 'quiz') { dl('cta_quiz', {}); return; }
+    if (c === 'haut') { e.preventDefault(); var o = $('hy-offre'); if (o) o.scrollIntoView({ behavior: 'smooth', block: 'start' }); track('cta_click', { cta: 'haut' }); return; }
+    track('cta_click', { cta: c }, true);
+    dl('begin_checkout', { plan: 'unique', value: PRIX, currency: 'EUR', parcours: VARIANT });
+  });
+
+  /* ---- vidéo de Didier : YouTube n'est chargé qu'au clic ---- */
+  document.querySelectorAll('#hy .js-video').forEach(function(b){ b.addEventListener('click', function(){
+    var d = document.createElement('div'); d.className = 'video' + (b.classList.contains('vsl') ? ' haut' : '');
+    d.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + CFG.video + '?autoplay=1&rel=0&playsinline=1" title="Didier présente la méthode" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';
+    b.replaceWith(d); track('audio_play', { media: 'video' });
+  }); });
+
+  /* ---- personnalisation après le quiz ----
+     Lit quiz_get(sid), format du quiz tabac (dépôt hypnotyse-quiz, tabac/quiz.js) :
+     answers.bilan (fagerstrom, dependance, declencheur), moments_tabac, cigarettes_jour,
+     type_tabac, anciennete, et les colonnes objectif_vie, obstacle_percu, moment_ecoute. */
+  function lower1(s){ s = String(s); return s.charAt(0).toLowerCase() + s.slice(1); }
+  function joinFr(arr){ arr = arr.map(function(s, i){ return i ? lower1(s) : s; }); return arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' et ' + arr[arr.length - 1]; }
+  function art(face, col, extra){ var el = $('hy-art'); if (el) el.innerHTML = '<svg viewBox="0 0 180 120">' + (extra || '') + '<use href="#hg-galet" x="40" y="20" width="100" height="84" style="color:' + col + '"/><use href="#' + face + '" x="40" y="20" width="100" height="84"/></svg>'; }
+  var ART = {
+    'le stress': ['hg-tendu', '#F4C9B5', ''], 'le café': ['hg-envie', '#F4C9B5', '<use href="#hg-tasse" x="136" y="8" width="36" height="36"/>'],
+    'la cigarette du réveil': ['hg-envie', '#EAD9C2', '<use href="#hg-soleil" x="138" y="6" width="34" height="34"/>'], 'la fin des repas': ['hg-envie', '#BFD4E8', ''],
+    'les pauses à plusieurs': ['hg-envie', '#BCD9C5', '<use href="#hg-bulle" x="136" y="4" width="38" height="38"/>'], 'l\'ennui': ['hg-envie', '#CEC7EF', ''],
+    'les soirées': ['hg-envie', '#CEC7EF', '<use href="#hg-lune" x="140" y="6" width="32" height="32"/>'], 'la voiture': ['hg-envie', '#BCD9C5', '']
+  };
+  function render(d){
+    var a = d.answers || {}, b = a.bilan || {}, p = cap(d.prenom) || prenom, dec = b.declencheur || '';
+    var x = ART[dec];
+    if (x) { txt('hy-h1', (p ? p + ', v' : 'V') + 'otre moment le plus à risque, c\'est ' + dec + '.'); art(x[0], x[1], x[2]); }
+    else txt('hy-h1', (p ? p + ', c' : 'C') + 'e qui vous retient à la cigarette, ce sont des automatismes.');
+    txt('hy-lead', 'C\'est ce qui ressort de vos 15 réponses. Et ce n\'est pas une question de volonté.');
+    if (b.dependance && b.fagerstrom != null) {
+      $('hy-report').hidden = false; $('hy-r-dep').hidden = false;
+      txt('hy-s-dep', cap(b.dependance) + ', ' + b.fagerstrom + ' / 10'); setTimeout(function(){ $('hy-m-dep').style.width = Math.max(3, b.fagerstrom * 10) + '%'; }, 150);
+      if (+b.fagerstrom >= 7) $('hy-forte').hidden = false;
+    }
+    var m = [].concat(a.moments_tabac || []).filter(Boolean);
+    if (m.length) { $('hy-report').hidden = false; $('hy-row-moments').hidden = false; txt('hy-moments', joinFr(m)); }
+    if (d.obstacle_percu) { $('hy-report').hidden = false; $('hy-row-frein').hidden = false; txt('hy-frein', d.obstacle_percu); }
+    var cig = Math.round(+a.cigarettes_jour || 0), paquet = !a.type_tabac || a.type_tabac === 'Cigarettes en paquet';
+    if (paquet && cig) { $('hy-k-cig').value = Math.min(40, cig); budget(); }
+    if (!paquet) { $('hy-cout').remove(); $('hy-anc').remove(); $('hy-cmp-tabac').remove(); } /* tabac à rouler, vapoteuse : le calcul au paquet serait faux */
+    if (cig && a.anciennete) { $('hy-chips').hidden = false; txt('hy-c-conso', cig + ' par jour'); txt('hy-c-duree', lower1(a.anciennete)); }
+    if (d.objectif_vie) { $('hy-quote').hidden = false; txt('hy-quote-txt', String(d.objectif_vie).split(' | ').join(' · ')); }
+    if (d.moment_ecoute) txt('hy-ry-t', 'Votre rythme : une séance ' + lower1(d.moment_ecoute) + ', au casque');
+    dl('results_view', { declencheur: dec, dependance: b.dependance || '' }); track('results_view', { donnees: true, declencheur: dec });
+  }
+  function vue(){ dl(MODE === 'quiz' ? 'results_view' : 'page_view_tabac', { parcours: VARIANT }); if (MODE !== 'lp') track('results_view', { donnees: false }); }
+  if (MODE === 'quiz') {
+    art('hg-calme', '#BCD9C5');
+    if (prenom) txt('hy-h1', prenom + ', votre bilan est prêt. Voici ce qui vous retient à la cigarette.');
+    if (sid) rpc('quiz_get', { p_id: sid }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if (d && (d.prenom || d.answers)) render(d); else vue(); }).catch(vue);
+    else vue();
+  } else vue();
+
+  /* ---- FAQ, défilement, barre fixe ---- */
+  document.querySelectorAll('#hy details').forEach(function(dt){ dt.addEventListener('toggle', function(){ if (dt.open) track('faq_open', { q: dt.querySelector('summary').textContent.slice(0, 60) }); }); });
+  var offre = $('hy-offre'), haut = document.querySelector('#hy [data-cta="haut"], #hy .btn[data-cta="quiz"]'), sticky = $('hy-sticky');
+  var hautVisible = true, offreVisible = false;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.target === haut) hautVisible = e.isIntersecting; if (e.target === offre) { offreVisible = e.isIntersecting; if (e.isIntersecting) track('results_scroll_offer'); } sticky.classList.toggle('on', !hautVisible && !offreVisible); }); }, { threshold: 0.05 }).observe(haut);
+    new IntersectionObserver(function(es){ es.forEach(function(e){ offreVisible = e.isIntersecting; if (e.isIntersecting) track('results_scroll_offer'); sticky.classList.toggle('on', !hautVisible && !offreVisible); }); }, { threshold: 0.05 }).observe(offre || document.querySelector('#hy .foot'));
+  }
+  var s50 = false;
+  window.addEventListener('scroll', function(){ if (!s50 && (window.scrollY + innerHeight) / document.body.scrollHeight > 0.5) { s50 = true; track('results_scroll_50'); } }, { passive: true });
+})();
+</script>
