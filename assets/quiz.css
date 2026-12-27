@@ -131,3 +131,13 @@ body.processing .top,body.processing .bar{visibility:hidden}
 
 @media(min-width:600px){h1{font-size:29px}.wrap{padding-top:10px}}
 @media(prefers-reduced-motion:reduce){.screen,.proc-step,.souffle .galet,.souffle .onde{animation:none}.bar i{transition:none}}
+
+/* ---------- Bilan d'étape des clientes (tabac/suivi) ---------- */
+.scale.dix{display:grid;grid-template-columns:repeat(6,1fr)}
+.scale.dix button{height:56px}
+.field textarea{width:100%;border:1.5px solid var(--line);border-radius:16px;padding:13px 16px;font:inherit;color:inherit;outline:none;resize:vertical;background:#fff}
+.field textarea:focus{border-color:var(--ink)}
+.field textarea::placeholder{color:#7C8680}
+a.opt,a.btn{text-decoration:none;color:inherit}
+a.btn{color:#fff}
+.note p + p{margin-top:10px}

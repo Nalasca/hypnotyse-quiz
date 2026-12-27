@@ -71,6 +71,22 @@ Remplace le Tally `waKQey` (page Systeme.io `bilan-tabac`). 15 questions + 3 éc
 - Résultats : clé `redirect_url_results_tabac`, sinon `QUIZ.resultsUrl` (ancienne page `/resultat`, qui attend des paramètres d'URL que le quiz n'envoie plus : à remplacer avant mise en ligne).
 - Suivi Meta et Google identique au poids : mêmes événements dataLayer avec `quiz_type: "tabac"`, puis StartTrial, Subscribe et CSV Google via le `sid`, dès que l'offre tabac transmet le `sid` au paiement. Un nouveau plan tarifaire doit être rattaché à `program_id = 'tabac'` dans `price_plans`.
 
+### Tunnel tabac (offre à 97 €, en ligne depuis le 27/12/2026)
+
+- Offre : paiement unique 97 €, accès à vie, garantie 30 jours, plan Systeme.io 3686154. Prix barré 139 €, « -30 % bonnes résolutions » (décision de Nico).
+- Pages : `/lp-tabac`, `/res-tabac`, `/programme-tabac` (même code, seule la classe `m-lp` / `m-quiz` / `m-direct` change) et `/paiement-tabac` (bloc du haut). Copies dans `systeme/lp-tabac.html`, `res-tabac.html`, `programme-tabac.html`, `paiement-tabac-haut.html`.
+- **La promotion ne s'arrête jamais toute seule, Nico la gère à la main** : `promo : true` dans le bloc de chacune des 4 pages. `false` enlève bandeau, étiquettes et prix barré et affiche 139 €. Changer le tarif du plan Systeme.io et les textes « 97 € » du bon de commande et du bouton en même temps.
+- Fin du quiz : `redirect_url_results_tabac` dans `quiz_config`. Contact Systeme.io créé par la fonction Edge `sio-lead-tabac`. Séquence de 15 emails sur environ trois semaines : campagne 1265392, **active depuis le 27/12/2026** (entrée : tag 2390317 posé par `sio-lead-tabac` via `sio_lead_tabac_tag_ids` ; arrêt à l'achat : règle 2613431 ; pause des nouvelles entrées : remettre `1222712` seul dans cette clé ; ordre et délais dans le commentaire de chaque email). Chronologie de l'email 5 : source OMS, `emro.who.int/timeliner/quit_fr.html`. Les emails 1, 12, 13 et 15 citent l'offre à 97 € : à corriger à la main à la fin de la promo.
+- Achats comptés par `ads_conversions_sync_tabac_unique` (payés à la date de vente, Stripe et PayPal).
+
+### Suivi des clientes tabac (préparé le 27/12/2026, bascule en attente de l'accord de Nico)
+
+- **Séquence cliente** : campagne Systeme.io 1265597 « CLIENT TABAC 2027 », 15 emails sur 60 jours, tous en brouillon (ordre et délais dans le commentaire de chaque email). Aperçu : `systeme/apercus/emails-client-tabac.html`. Remplace la campagne 820898, encore active.
+- **Bilan d'étape** : `tabac/suivi/` (`/tabac/suivi?j=7`), sans GTM ni pixel, remplace les Tally `wkKBbM` et `mJXR24`. Enregistre via la RPC existante `bilan_submit` (table `bilans`, `program_id = 'tabac'`, `etape = 'j7'`). `?reel=1` hors production force l'enregistrement avec `source = 'test'`.
+- **Alertes Telegram** (ventes et bilans) : fonction Edge `alertes-telegram`, cron du même nom toutes les 2 minutes, table `alertes_envoyees`, réglages `alertes_*` dans `tracking_config` (`alertes_programmes = tabac` ; ajouter `poids` pour couvrir le poids ; `alertes_mode = off` pour couper). Bot et conversation : ceux de l'agent Instagram (`instagram_secrets`).
+- `bilan_config.process_url` pointe vers une fonction `bilan-process` qui n'existe pas (chantier antérieur inachevé) : sans effet.
+- **Bascule à faire** : activer les 15 emails dans l'ordre ; règles 2613361 et 2613362 vers 1265597 et sans le webhook Make ; règle 2613364 (annulation) aussi ; créer la règle de vente manquante pour l'étape 26654699 ; retirer Tally des leçons 5557774 (page 25098953) et 5615580 (page 25312511) ; puis désactiver les scénarios Make 3178235, 2977226, 2577215. Ne pas couper 2637330 « Nouvelle vente » : il sert aussi au poids.
+
 ## Consentement (RGPD)
 
 - `gtm/consent-banner.html` : bandeau Hypnotyse + Google Consent Mode v2, à coller dans GTM en HTML personnalisé sur le déclencheur **Initialisation du consentement - Toutes les pages** (pas dans les pages en dur). Pose un cookie `hy_consent` sur `.hypnotyse.com`, donc un seul affichage pour tout le tunnel (LP, diag., app.).
