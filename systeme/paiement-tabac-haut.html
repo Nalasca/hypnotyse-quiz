@@ -1,6 +1,8 @@
 <!-- ============================================================
   HYPNOTYSE · TABAC · paiement · bloc du HAUT · PAGE PAIEMENT UNIQUE 97 € (Les galets)
   Même bloc que le tunnel poids, plus :
+  - RÈGLE DE COULEUR : le vert plein est réservé au bouton de paiement
+  - rappel de la dépense en tabac, calculée par le quiz (cigarettes en paquet seulement)
   - un seul prix, paiement unique, prix barré tant que promo : true
   - parcours sans quiz (?src=direct) : au clic sur payer, crée la ligne
     quiz_sessions (quiz_type tabac_direct) pour que l'essai remonte à Meta
@@ -19,17 +21,21 @@
 #hyp .tl div{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;color:var(--muted)}
 #hyp .tl b{color:var(--ink);font-weight:600}
 #hyp .tl span.v{white-space:nowrap;font-weight:600;color:var(--ink)}
-#hyp .tl span.v.free{color:var(--brand)}
+#hyp .tl div:first-child span.v{font-size:19px;line-height:1.15}#hyp .tl div:first-child span.v s{font-size:15px}
 #hyp .incl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--muted);margin:12px 2px 0}
-#hyp .incl span::before{content:'✓ ';color:var(--brand);font-weight:700}
-#hyp .wa{display:flex;gap:12px;align-items:center;background:var(--sauge-bg);border-radius:16px;padding:12px 14px;margin-top:12px;font-size:14.5px}
+#hyp .incl span::before{content:'✓ ';color:var(--ink);font-weight:700}
+#hyp .wa{display:flex;gap:12px;align-items:center;background:#EEECFA;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:14.5px}
 #hyp .wa b{font-weight:600}
 #hyp .wa svg{width:40px;height:34px;flex-shrink:0}
 #hyp .next{font-size:13.5px;color:var(--muted);text-align:center;margin-top:16px}
 #hyp .promo[hidden]{display:none!important}
-#hyp .promo{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;background:var(--brand);color:#fff;border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.35;text-align:center;margin-bottom:16px}
+#hyp .promo{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;background:#FCEDE4;color:var(--ink);border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.35;text-align:center;margin-bottom:16px}
 #hyp .promo b{font-weight:600}
-#hyp .promo .off{background:#F4C9B5;color:#1D2321;font-weight:600;border-radius:999px;padding:3px 10px;font-size:14px}
+#hyp .promo .off{background:#8A4A2E;color:#fff;font-weight:600;border-radius:999px;padding:3px 10px;font-size:14px}
+#hyp .cout[hidden]{display:none!important}
+#hyp .cout{background:#F2D3C3;border-radius:20px;padding:16px 18px;margin-bottom:12px;font-size:15px;line-height:1.4}
+#hyp .cout b{display:block;font-size:38px;line-height:1.1;font-weight:600;letter-spacing:-.03em;margin:2px 0 4px}
+#hyp .cout strong{font-weight:600}
 @media(min-width:600px){#hyp h1{font-size:30px}}
 
 /* ---- toute la page en Lexend, bouton de paiement en pilule verte ---- */
@@ -48,6 +54,7 @@ form input::placeholder{color:#8A938E!important}
   <h1 id="hyp-h1">Dernière étape : créez votre accès</h1>
   <p class="sub" id="hyp-sub">Un seul paiement, aucun abonnement. Vous écoutez la première séance ce soir.</p>
 
+  <div class="cout" id="hyp-cout" hidden>D'après votre bilan, fumer vous coûte<b id="hyp-mois"></b><span>par mois. Le programme : <strong style="white-space:nowrap"><span id="hyp-prix"></span>, une seule fois.</strong></span></div>
   <div class="card">
     <svg viewBox="0 0 120 100"><use href="#hp-galet" x="14" y="18" width="92" height="78" style="color:#fff"/><use href="#hp-calme" x="14" y="18" width="92" height="78"/><use href="#hp-casque" x="14" y="18" width="92" height="78"/></svg>
     <div class="tl" id="hyp-tl"></div>
@@ -121,6 +128,11 @@ form input::placeholder{color:#8A938E!important}
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, v);
     input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true }));
   }
+  function cout(d){
+    var a = d.answers || {}, n = a.type_tabac === 'Cigarettes en paquet' && a.bilan ? Math.round(a.bilan.cout_an / 12) : 0;
+    if (!(n >= PRIX / 2)) return; /* petite dépense ou inconnue : pas de comparaison */
+    $('hyp-mois').textContent = n.toLocaleString('fr-FR') + '\u00a0€'; $('hyp-prix').textContent = eur(PRIX).replace(' ', '\u00a0'); $('hyp-cout').hidden = false;
+  }
   function fill(d){
     var p = cap(d.prenom || prenom), email = String(d.email || '').trim(), n = 0;
     (function go(){
@@ -130,7 +142,7 @@ form input::placeholder{color:#8A938E!important}
       if (fn && p && (!fn.value || fn.value.toLowerCase() === p.toLowerCase())) setVal(fn, p);
     })();
   }
-  if (sid) rpc('quiz_get', { p_id: sid }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ fill(d || {}); }).catch(function(){ fill({}); });
+  if (sid) rpc('quiz_get', { p_id: sid }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ fill(d || {}); cout(d || {}); }).catch(function(){ fill({}); });
   else fill({});
 
   /* parcours sans quiz : même table que le quiz, type à part pour ne pas mélanger les deux parcours */
