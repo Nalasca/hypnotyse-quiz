@@ -79,13 +79,15 @@ Remplace le Tally `waKQey` (page Systeme.io `bilan-tabac`). 15 questions + 3 éc
 - Fin du quiz : `redirect_url_results_tabac` dans `quiz_config`. Contact Systeme.io créé par la fonction Edge `sio-lead-tabac`. Séquence de 15 emails sur environ trois semaines : campagne 1265392, **active depuis le 27/12/2026** (entrée : tag 2390317 posé par `sio-lead-tabac` via `sio_lead_tabac_tag_ids` ; arrêt à l'achat : règle 2613431 ; pause des nouvelles entrées : remettre `1222712` seul dans cette clé ; ordre et délais dans le commentaire de chaque email). Chronologie de l'email 5 : source OMS, `emro.who.int/timeliner/quit_fr.html`. Les emails 1, 12, 13 et 15 citent l'offre à 97 € : à corriger à la main à la fin de la promo.
 - Achats comptés par `ads_conversions_sync_tabac_unique` (payés à la date de vente, Stripe et PayPal).
 
-### Suivi des clientes tabac (préparé le 27/12/2026, bascule en attente de l'accord de Nico)
+### Suivi des clientes tabac (en service depuis le 27/12/2026)
 
-- **Séquence cliente** : campagne Systeme.io 1265597 « CLIENT TABAC 2027 », 15 emails sur 60 jours, tous en brouillon (ordre et délais dans le commentaire de chaque email). Aperçu : `systeme/apercus/emails-client-tabac.html`. Remplace la campagne 820898, encore active.
-- **Bilan d'étape** : `tabac/suivi/` (`/tabac/suivi?j=7`), sans GTM ni pixel, remplace les Tally `wkKBbM` et `mJXR24`. Enregistre via la RPC existante `bilan_submit` (table `bilans`, `program_id = 'tabac'`, `etape = 'j7'`). `?reel=1` hors production force l'enregistrement avec `source = 'test'`.
+- **Séquence cliente** : campagne Systeme.io 1265597 « CLIENT TABAC 2027 », 15 emails actifs sur 60 jours (ordre et délais dans le commentaire de chaque email). Aperçu : `systeme/apercus/emails-client-tabac.html`. Remplace la campagne 820898, qui n'est plus reliée à aucun achat (dernier envoi en mai 2025).
+- **Ligne éditoriale fixée par Nico** : ne jamais tout miser sur la séance 4 (« décisive ») pour ne pas décourager ceux qui n'ont pas d'effet immédiat ; dire clairement de continuer patchs, gommes et traitements. Le patch traite la dépendance physique à la nicotine, l'hypnose celle au geste, et les méthodes se cumulent.
+- **Règles** : achat 2613361 (`/paiement-tabac`), 2613362 (mensuel), 2614162 (`/paiement-tabac-reprise`) ; annulation 2613364 (sort de la séquence et retire l'accès au cours). Plus aucun webhook Make sur les ventes tabac.
+- **Bilan d'étape** : `tabac/suivi/` (`/tabac/suivi?j=7`, `j=12` depuis la leçon « bilan », `j=21`), sans GTM ni pixel. Enregistre via la RPC `bilan_submit` (table `bilans`, `program_id = 'tabac'`). `?reel=1` hors production force l'enregistrement avec `source = 'test'`.
 - **Alertes Telegram** (ventes et bilans) : fonction Edge `alertes-telegram`, cron du même nom toutes les 2 minutes, table `alertes_envoyees`, réglages `alertes_*` dans `tracking_config` (`alertes_programmes = tabac` ; ajouter `poids` pour couvrir le poids ; `alertes_mode = off` pour couper). Bot et conversation : ceux de l'agent Instagram (`instagram_secrets`).
+- **Make** : scénarios tabac 3178235, 2977226 et 2577215 désactivés. 2637330 « Nouvelle vente » reste actif, il sert au poids.
 - `bilan_config.process_url` pointe vers une fonction `bilan-process` qui n'existe pas (chantier antérieur inachevé) : sans effet.
-- **Bascule à faire** : activer les 15 emails dans l'ordre ; règles 2613361 et 2613362 vers 1265597 et sans le webhook Make ; règle 2613364 (annulation) aussi ; créer la règle de vente manquante pour l'étape 26654699 ; retirer Tally des leçons 5557774 (page 25098953) et 5615580 (page 25312511) ; puis désactiver les scénarios Make 3178235, 2977226, 2577215. Ne pas couper 2637330 « Nouvelle vente » : il sert aussi au poids.
 
 ## Consentement (RGPD)
 
