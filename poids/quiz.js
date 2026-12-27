@@ -34,42 +34,41 @@
   function estHomme(state) { return state.answers.sexe === "Homme"; }
 
   /* ---------- Écrans de réassurance ---------- */
+  function suite(ctx) { document.getElementById("btnNext").addEventListener("click", () => ctx.next()); }
+
   function renderRea1(ctx) {
     const c = calc(ctx.state);
     const objectifOk = c.pRecoBas === null || Number(ctx.state.answers.poids_ideal) >= c.pRecoBas;
+    const fr = n => n === null ? "–" : String(n).replace(".", ",");
     ctx.app.innerHTML = `
-      <div class="rea-icon">🌿</div>
-      <div class="eyebrow">Votre profil se dessine</div>
-      <h1>Votre objectif est <em>${objectifOk ? "réaliste" : "ambitieux"}</em></h1>
-      <div class="sub">Voici ce que révèlent vos premières réponses.</div>
-      <div class="cards">
-        <div class="card"><div class="v">${c.imc ?? "–"}</div><div class="k">IMC actuel</div></div>
-        <div class="card"><div class="v accent">&minus;${c.aPerdre ?? "–"} kg</div><div class="k">Votre objectif</div></div>
+      <div class="art">${ctx.galets.pile(3)}</div>
+      <h1>Votre objectif est ${objectifOk ? "réaliste" : "ambitieux"}</h1>
+      <p class="sub">Voici ce que révèlent vos premières réponses.</p>
+      <div class="chips">
+        <div class="chip"><small>IMC actuel</small><b>${fr(c.imc)}</b></div>
+        <div class="chip"><small>Votre objectif</small><b>&minus;${fr(c.aPerdre)} kg</b></div>
       </div>
-      <div class="rea-note">${objectifOk
-        ? `<strong>Bonne nouvelle :</strong> votre objectif de ${ctx.esc(ctx.state.answers.poids_ideal)} kg est cohérent avec votre profil. Avec la bonne méthode, il est atteignable durablement, sans frustration.`
-        : `Votre objectif est en dessous de votre poids d'équilibre estimé. Nous vous accompagnerons vers un poids durable et bon pour votre santé, autour de ${c.pRecoBas} kg minimum.`}
-      </div>
-      <button class="cta green" id="btnNext">Continuer mon bilan</button>`;
-    document.getElementById("btnNext").addEventListener("click", () => ctx.next());
+      <div class="note"><p>${objectifOk
+        ? `<b>Bonne nouvelle :</b> votre objectif de ${fr(ctx.state.answers.poids_ideal)} kg est cohérent avec votre profil. Avec la bonne méthode, il est atteignable durablement, sans frustration.`
+        : `Votre objectif est en dessous de votre poids d'équilibre estimé. Nous vous accompagnerons vers un poids durable et bon pour votre santé, autour de ${c.pRecoBas} kg minimum.`}</p></div>
+      <button class="btn" id="btnNext">Continuer mon bilan</button>`;
+    suite(ctx);
   }
 
   function renderRea2(ctx) {
     const age40 = (Number(ctx.state.answers.age) || 0) >= 40;
     ctx.app.innerHTML = `
-      <div class="rea-icon">🧠</div>
-      <div class="eyebrow">Ce que les régimes ignorent</div>
-      <h1>Ce n'est pas un manque de <em>volonté</em></h1>
-      <div class="rea-note" style="margin-bottom:14px">
+      <div class="art">${ctx.galets.perso({ c:"lavande", a:"nuage" })}</div>
+      <h1>Ce n'est pas un manque de volonté</h1>
+      <p class="sub">Voici ce que les régimes ignorent.</p>
+      <div class="note lav"><p>
         ${age40
-          ? `Après 40 ans, les <strong>changements hormonaux</strong> modifient la façon dont votre corps stocke et brûle les calories. Et vos envies de grignoter ne viennent pas de votre volonté : elles viennent d'<strong>automatismes inconscients</strong> installés depuis des années.`
-          : `Vos envies de grignoter ne viennent pas de votre volonté : elles viennent d'<strong>automatismes inconscients</strong> installés depuis des années. Votre cerveau a appris à associer émotions et nourriture, et il rejoue ce programme sans vous demander votre avis.`}
-      </div>
-      <div class="rea-note">
-        C'est exactement pour cela que les régimes échouent : ils s'attaquent à l'assiette, jamais à ce qui se passe dans votre tête. <strong>L'autohypnose agit là où tout se joue.</strong>
-      </div>
-      <button class="cta green" id="btnNext">Je comprends, continuer</button>`;
-    document.getElementById("btnNext").addEventListener("click", () => ctx.next());
+          ? `Après 40 ans, les <b>changements hormonaux</b> modifient la façon dont votre corps stocke et brûle les calories. Et vos envies de grignoter ne viennent pas de votre volonté : elles viennent d'<b>automatismes inconscients</b> installés depuis des années.`
+          : `Vos envies de grignoter ne viennent pas de votre volonté : elles viennent d'<b>automatismes inconscients</b> installés depuis des années. Votre cerveau a appris à associer émotions et nourriture, et il rejoue ce programme sans vous demander votre avis.`}
+      </p></div>
+      <div class="note"><p>C'est exactement pour cela que les régimes échouent : ils s'attaquent à l'assiette, jamais à ce qui se passe dans votre tête. <b>L'autohypnose agit là où tout se joue.</b></p></div>
+      <button class="btn" id="btnNext">Je comprends, continuer</button>`;
+    suite(ctx);
   }
 
   /* Nombre de répondants affiché en R3, pilotable depuis quiz_config
@@ -87,53 +86,43 @@
     const homme = estHomme(ctx.state);
     const repondants = ctx.esc(nbRepondants(ctx.config));
     ctx.app.innerHTML = `
-      <div class="rea-icon">🤝</div>
-      <div class="eyebrow">Vous n'êtes pas ${homme ? "seul" : "seule"}</div>
-      <h1>${homme ? "D'autres vivent" : "Elles vivent"} <em>exactement</em> la même chose</h1>
-      <div class="sub">Parmi les ${homme ? "personnes" : "femmes"} qui ont réalisé ce bilan avant vous :</div>
-      <div class="stat-box">
-        <div class="stat-line"><div class="n">${repondants}</div><div class="t">${homme ? "personnes ont" : "femmes ont"} déjà réalisé ce bilan personnalisé</div></div>
-        <div class="stat-line"><div class="n">7/10</div><div class="t">essaient de perdre du poids depuis plus d'un an</div></div>
-        <div class="stat-line"><div class="n">N°1</div><div class="t">leur blocage principal : manger sous le coup des émotions</div></div>
+      <div class="art">${ctx.galets.groupe()}</div>
+      <h1>${homme ? "Vous n'êtes pas seul, d'autres vivent" : "Vous n'êtes pas seule, elles vivent"} exactement la même chose</h1>
+      <p class="sub">Parmi les ${homme ? "personnes" : "femmes"} qui ont réalisé ce bilan avant vous :</p>
+      <div class="rapport">
+        <div class="ligne"><b>${repondants}</b><span>${homme ? "personnes ont" : "femmes ont"} déjà réalisé ce bilan personnalisé</span></div>
+        <div class="ligne"><b>7 sur 10</b><span>essaient de perdre du poids depuis plus d'un an</span></div>
+        <div class="ligne"><b>N° 1</b><span>leur blocage principal : manger sous le coup des émotions</span></div>
       </div>
-      <div class="rea-note">Leur premier souhait n'est pas de rentrer dans une taille en dessous. C'est de retrouver <strong>une relation saine et apaisée avec la nourriture</strong>.</div>
-      <button class="cta green" id="btnNext">Voir les dernières questions</button>`;
-    document.getElementById("btnNext").addEventListener("click", () => ctx.next());
+      <div class="note"><p>Leur premier souhait n'est pas de rentrer dans une taille en dessous. C'est de retrouver <b>une relation saine et apaisée avec la nourriture</b>.</p></div>
+      <button class="btn" id="btnNext">Voir les dernières questions</button>`;
+    suite(ctx);
   }
 
   function renderRythme(ctx) {
+    const a = ctx.state.answers;
     ctx.app.innerHTML = `
-      <div class="eyebrow">Votre bilan personnalisé</div>
-      <h1>Dernière étape : votre <em>rythme</em> idéal</h1>
-      <div class="sub">Pour construire un programme qui s'adapte à votre quotidien.</div>
-      <div class="group-label">Temps disponible chaque jour</div>
-      <div class="options" id="optsTemps"></div>
-      <div class="group-label">Meilleur moment pour écouter votre séance</div>
-      <div class="options" id="optsMoment"></div>
-      <button class="cta" id="btnNext" disabled>Continuer</button>`;
-    const temps = ["10 minutes","20 minutes","30 minutes ou plus"];
-    const moments = ["Le matin au réveil","Dans la journée","Le soir au coucher"];
+      <div class="art">${ctx.galets.perso({ c:"sauge", a:"casque" })}</div>
+      <h1>Dernière étape : votre rythme idéal</h1>
+      <p class="sub">Pour construire un programme qui s'adapte à votre quotidien.</p>
+      <h2 class="groupe">Temps disponible chaque jour</h2>
+      <div id="optsTemps"></div>
+      <h2 class="groupe">Meilleur moment pour écouter votre séance</h2>
+      <div id="optsMoment"></div>
+      <button class="btn" id="btnNext" disabled>Continuer</button>`;
     const btnNext = document.getElementById("btnNext");
-    const st = ctx.state;
-    function makeGroup(containerId, list, key) {
-      const box = document.getElementById(containerId);
-      list.forEach(o => {
-        const b = document.createElement("button");
-        b.className = "opt" + (st.answers[key] === o ? " selected" : "");
-        b.innerHTML = `<span class="check"></span><span>${ctx.esc(o)}</span>`;
-        b.addEventListener("click", () => {
-          box.querySelectorAll(".opt").forEach(x => x.classList.remove("selected"));
-          b.classList.add("selected");
-          st.answers[key] = o;
-          btnNext.disabled = !(st.answers.temps_dispo && st.answers.moment_ecoute);
-        });
-        box.appendChild(b);
-      });
-    }
-    makeGroup("optsTemps", temps, "temps_dispo");
-    makeGroup("optsMoment", moments, "moment_ecoute");
-    btnNext.disabled = !(st.answers.temps_dispo && st.answers.moment_ecoute);
-    btnNext.addEventListener("click", () => ctx.next({ moment_ecoute: st.answers.moment_ecoute }));
+    const maj = () => { btnNext.disabled = !(a.temps_dispo && a.moment_ecoute); };
+    const groupe = (id, options, cle) => ctx.optionsGrid(document.getElementById(id), options, "trio",
+      v => a[cle] === v, o => { a[cle] = o.v; maj(); });
+    groupe("optsTemps", [
+      { v:"10 minutes", art:{ pile:1 } }, { v:"20 minutes", art:{ pile:2 } }, { v:"30 minutes ou plus", art:{ pile:3 } }
+    ], "temps_dispo");
+    groupe("optsMoment", [
+      { v:"Le matin au réveil", art:{ c:"sable", a:"soleil" } }, { v:"Dans la journée", art:{ c:"brume" } },
+      { v:"Le soir au coucher", art:{ c:"lavande", f:"dort", a:"lune" } }
+    ], "moment_ecoute");
+    maj();
+    btnNext.addEventListener("click", () => ctx.next({ moment_ecoute: a.moment_ecoute }));
   }
 
   /* ---------- Étapes ---------- */
@@ -141,25 +130,25 @@
     { id:"sexe", type:"single", q:1, promote:true,
       title:"Vous êtes…",
       sub:"Le métabolisme diffère selon le sexe. Cette information affine le calcul de votre profil.",
-      key:"sexe",
-      options:["Femme","Homme"] },
+      key:"sexe", layout:"grid",
+      options:[ { v:"Femme", art:{ c:"lavande" } }, { v:"Homme", art:{ c:"brume" } } ] },
 
-    { id:"age", type:"number", q:2,
+    { id:"age", type:"number", q:2, art:{ c:"sable" },
       title:"Quel est votre âge ?",
       sub:"Votre profil hormonal dépend de votre âge. Il influence directement la façon dont votre corps stocke et brûle les calories.",
       key:"age", unit:"ans", min:18, max:95, placeholder:"52", promote:true },
 
-    { id:"taille", type:"number", q:3,
+    { id:"taille", type:"number", q:3, art:{ pile:4 },
       title:"Quelle est votre taille ?",
       key:"taille_cm", unit:"cm", min:120, max:220, placeholder:"165", promote:true },
 
-    { id:"poids", type:"number", q:4,
+    { id:"poids", type:"number", q:4, art:{ c:"brume", a:"balance" },
       title:"Quel est votre poids actuel ?",
       sub:"Cette information reste strictement confidentielle. Elle sert uniquement à calculer votre profil.",
       key:"poids_actuel", unit:"kg", min:40, max:250, decimal:true, placeholder:"72", promote:true },
 
-    { id:"ideal", type:"number", q:5,
-      title:"Quel poids aimeriez-vous <em>atteindre</em> ?",
+    { id:"ideal", type:"number", q:5, art:{ c:"sauge", f:"joie", a:"feuille" },
+      title:"Quel poids aimeriez-vous atteindre ?",
       key:"poids_ideal", unit:"kg", min:40, max:250, decimal:true, placeholder:"63", promote:true,
       validate:(v, state) => (state.answers.poids_actuel && v >= Number(state.answers.poids_actuel))
         ? "Votre poids idéal doit être inférieur à votre poids actuel." : null,
@@ -173,79 +162,81 @@
     { id:"duree", type:"single", q:6, promote:true,
       title:"Depuis combien de temps essayez-vous de perdre du poids ?",
       key:"duree_tentative",
-      options:["Moins de 6 mois","Entre 6 mois et 1 an","Entre 1 et 3 ans","Plus de 3 ans"] },
+      layout:"grid",
+      options:[ { v:"Moins de 6 mois", art:{ pile:1 } }, { v:"Entre 6 mois et 1 an", art:{ pile:2 } },
+                { v:"Entre 1 et 3 ans", art:{ pile:3 } }, { v:"Plus de 3 ans", art:{ pile:4 } } ] },
 
     { id:"projection", type:"multi", q:7, max:2, promote:true,
-      title:"Une fois votre poids idéal atteint, <em>qu'est-ce qui changera</em> le plus pour vous ?",
+      title:"Une fois votre poids idéal atteint, qu'est-ce qui changera le plus pour vous ?",
       sub:"2 réponses maximum.",
       key:"objectif_vie",
       options:[
-        "Une amélioration de ma santé et de ma forme physique",
-        "Pouvoir reporter mes vêtements préférés",
-        "Être plus à l'aise face au regard des autres",
-        "Une relation saine et apaisée avec la nourriture",
-        "Plus de confiance dans mes relations personnelles et intimes"
+        { v:"Une amélioration de ma santé et de ma forme physique", art:{ c:"sauge", a:"coeur" } },
+        { v:"Pouvoir reporter mes vêtements préférés", art:{ c:"lavande", f:"joie", a:"tshirt" } },
+        { v:"Être plus à l'aise face au regard des autres", art:{ c:"brume", a:"bulle" } },
+        { v:"Une relation saine et apaisée avec la nourriture", art:{ c:"peche", a:"pomme" } },
+        { v:"Plus de confiance dans mes relations personnelles et intimes", art:{ c:"sable", f:"joie", a:"famille" } }
       ] },
 
     { id:"obstacle", type:"single", q:8, promote:true,
-      title:"Selon vous, qu'est-ce qui vous <em>empêche</em> aujourd'hui d'y arriver ?",
+      title:"Selon vous, qu'est-ce qui vous empêche aujourd'hui d'y arriver ?",
       key:"obstacle_percu",
       options:[
-        "Le grignotage et les envies incontrôlables",
-        "Le manque de motivation qui s'essouffle",
-        "Le stress et les émotions qui prennent le dessus",
-        "Les régimes qui ne tiennent jamais sur la durée",
-        "Je ne sais pas vraiment, et c'est ça le problème"
+        { v:"Le grignotage et les envies incontrôlables", art:{ c:"peche", f:"envie", a:"biscuit" } },
+        { v:"Le manque de motivation qui s'essouffle", art:{ c:"sable", f:"dort", a:"nuage" } },
+        { v:"Le stress et les émotions qui prennent le dessus", art:{ c:"peche", f:"tendu", a:"eclair" } },
+        { v:"Les régimes qui ne tiennent jamais sur la durée", art:{ c:"brume", f:"triste", a:"spirale" } },
+        { v:"Je ne sais pas vraiment, et c'est ça le problème", art:{ c:"lavande", f:"envie", a:"interro" } }
       ] },
 
-    { id:"morphotype", type:"single", q:9, morpho:true, promote:true,
+    { id:"morphotype", type:"single", q:9, promote:true, layout:"grid",
       title:"Quelle silhouette vous décrit le mieux ?",
       key:"morphotype",
       options:[
-        {v:"V", t:"Épaules plus larges que les hanches"},
-        {v:"X", t:"Épaules et hanches alignées, taille marquée"},
-        {v:"I", t:"Silhouette fine et longiligne"},
-        {v:"A", t:"Hanches plus larges que les épaules"},
-        {v:"H", t:"Épaules et hanches alignées, taille peu marquée"},
-        {v:"O", t:"Silhouette toute en rondeurs"}
+        { v:"V", l:"En V", t:"Épaules plus larges que les hanches", art:{ silhouette:"V" } },
+        { v:"X", l:"En X", t:"Épaules et hanches alignées, taille marquée", art:{ silhouette:"X" } },
+        { v:"I", l:"En I", t:"Silhouette fine et longiligne", art:{ silhouette:"I" } },
+        { v:"A", l:"En A", t:"Hanches plus larges que les épaules", art:{ silhouette:"A" } },
+        { v:"H", l:"En H", t:"Épaules et hanches alignées, taille peu marquée", art:{ silhouette:"H" } },
+        { v:"O", l:"En O", t:"Silhouette toute en rondeurs", art:{ silhouette:"O" } }
       ] },
 
-    { id:"symptomes", type:"multi", q:10, max:6,
+    { id:"symptomes", type:"multi", q:10, max:6, layout:"grid",
       title:"Quels symptômes ressentez-vous habituellement ?",
       sub:"Plusieurs réponses possibles.",
       key:"symptomes",
       options:[
-        "Fatigue fréquente ou manque d'énergie",
-        "Ballonnements, digestion difficile",
-        "Sommeil perturbé",
-        "Douleurs articulaires",
-        "Fringales soudaines",
-        "Aucun en particulier"
+        { v:"Fatigue fréquente ou manque d'énergie", art:{ c:"sable", f:"dort", a:"nuage" } },
+        { v:"Ballonnements, digestion difficile", art:{ c:"peche", f:"triste", a:"repas" } },
+        { v:"Sommeil perturbé", art:{ c:"lavande", f:"envie", a:"lune" } },
+        { v:"Douleurs articulaires", art:{ c:"brume", f:"tendu", a:"eclair" } },
+        { v:"Fringales soudaines", art:{ c:"peche", f:"envie", a:"biscuit" } },
+        { v:"Aucun en particulier", art:{ c:"sauge" }, wide:true, seul:true }
       ] },
 
-    { id:"moments", type:"multi", q:11, max:5,
-      title:"À quels moments ressentez-vous le besoin de <em>grignoter</em> ?",
+    { id:"moments", type:"multi", q:11, max:5, layout:"grid",
+      title:"À quels moments ressentez-vous le besoin de grignoter ?",
       sub:"Plusieurs réponses possibles.",
       key:"moments_grignotage",
       options:[
-        "Dans la matinée",
-        "Dans l'après-midi",
-        "Le soir devant la télévision",
-        "Tard le soir ou la nuit",
-        "Je ne grignote presque jamais"
+        { v:"Dans la matinée", art:{ c:"sable", a:"soleil" } },
+        { v:"Dans l'après-midi", art:{ c:"peche", f:"tendu" } },
+        { v:"Le soir devant la télévision", art:{ c:"brume", a:"tv" } },
+        { v:"Tard le soir ou la nuit", art:{ c:"lavande", f:"dort", a:"lune" } },
+        { v:"Je ne grignote presque jamais", art:{ c:"sauge" }, wide:true, seul:true }
       ] },
 
     { id:"rea2", type:"custom", rea:true, render:renderRea2 },
 
-    { id:"sucre", type:"scale", q:12,
+    { id:"sucre", type:"scale", q:12, art:{ c:"peche", f:"envie", a:"biscuit" },
       title:"« J'ai du mal à résister aux envies de sucre ou de chocolat. »",
       key:"sucre" },
 
-    { id:"stress", type:"scale", q:13,
+    { id:"stress", type:"scale", q:13, art:{ c:"brume", f:"tendu" },
       title:"« Je mange souvent à cause du stress, de l'ennui ou d'émotions négatives. »",
       key:"stress" },
 
-    { id:"echec", type:"scale", q:14,
+    { id:"echec", type:"scale", q:14, art:{ c:"lavande", f:"triste", a:"spirale" },
       title:"« Quand je fais un écart, le sentiment d'échec me pousse à en faire encore plus. »",
       key:"echec",
       onAnswer:(v, state) => ({ score_emotionnel: scoreEmotionnel(state) }) },
@@ -273,7 +264,12 @@
   }
 
   function emailTeaser(state) {
-    return `<div class="teaser"><span>Votre frein principal</span><strong>${freinPrincipal(state)}</strong></div>`;
+    const frein = freinPrincipal(state);
+    const art = /soir/.test(frein) ? { c:"lavande", f:"envie", a:"lune" }
+      : /sucre|grignotage/.test(frein) ? { c:"peche", f:"envie", a:"biscuit" }
+      : /culpabilité/.test(frein) ? { c:"lavande", f:"triste", a:"spirale" }
+      : { c:"peche", f:"tendu" };
+    return `<div class="teaser">${window.GALETS.perso(art)}<div><small>Votre frein principal</small><b>${frein.charAt(0).toUpperCase() + frein.slice(1)}</b></div></div>`;
   }
 
   /* ---------- Définition lue par le moteur ---------- */
@@ -285,10 +281,10 @@
 
     /* Écran de processing affiché après la capture email, avant la redirection */
     processingSteps: [
-      { ico:"🔍", lbl:"Analyse de vos réponses" },
-      { ico:"🧠", lbl:"Identification de vos schémas émotionnels" },
-      { ico:"🎯", lbl:"Calcul de votre trajectoire personnalisée", sub:"Objectif, durée estimée, taux de réussite" },
-      { ico:"✨", lbl:"Sélection de vos séances prioritaires", sub:"Adaptées à votre rythme et vos moments d'écoute" }
+      "Lecture de vos 15 réponses",
+      "Calcul de votre poids d'équilibre",
+      "Repérage de vos moments à risque",
+      "Composition de votre programme"
     ],
 
     /* Colonnes promues au moment de la complétion (en plus de prenom, email,

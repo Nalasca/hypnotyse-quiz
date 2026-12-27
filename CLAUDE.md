@@ -32,15 +32,18 @@ Ce quiz remplace l'ancien formulaire Tally. Objectifs : s'affranchir de l'abonne
 
 ## Architecture du code
 
-- `assets/styles.css` : design system partagé par tous les quiz
+- `assets/quiz.css` : habillage des quiz, univers Les galets (Lexend, fond blanc, cartes arrondies). `assets/styles.css` est l'ancien habillage, encore utilisé uniquement par `poids/resultats/`.
+- `assets/galets.js` : personnages et accessoires SVG (`GALETS.perso({c, f, a})`, `pile`, `groupe`, `souffle`, `silhouette`). Un nouvel accessoire = une entrée dans `ACCESSOIRES`.
 - `assets/engine.js` : moteur générique (config, session, RPC quiz_save, pixel, rendus single/multi/number/scale/email, navigation). Lit `window.QUIZ`.
 - `poids/quiz.js` : définition du quiz poids (étapes, calculs, écrans custom rea1/rea2/rea3/rythme, completionFields, redirectParams)
-- `poids/index.html` : coquille HTML qui charge quiz.js puis engine.js
+- `poids/index.html` : coquille HTML qui charge galets.js, quiz.js puis engine.js
+- `tabac/` : quiz arrêt du tabac (voir plus bas), même moteur
+- **Mode aperçu** : hors de `hypnotyse.com` (aperçu Vercel, localhost), rien n'est enregistré, GTM et le pixel ne se chargent pas, et la fin du quiz affiche un écran au lieu de rediriger. `?reel=1` force l'enregistrement pour un test de bout en bout (penser à supprimer la session ET le contact créés).
 - `vercel.json` : redirection `/` → `/poids`
 - `poids/resultats/` (+ `assets/resultats.css`) : page de résultats et de vente hébergée ici (variante B du test A/B), lit `quiz_get(sid)`, trace chaque étape via la RPC `funnel_track` (table `funnel_events`, liste fermée d'événements), renvoie vers le paiement Systeme.io avec prenom, sid, fbclid (jamais l'email dans l'URL : Meta interdit les données perso dans les URL). Aucune promesse chiffrée de perte de poids ni de taux de réussite.
 - Test A/B des résultats piloté depuis `quiz_config` : `redirect_url_results_poids_b` (URL de la variante B) et `ab_resultats_poids` (part du trafic envoyée en B, 0 à 100). La variante part dans `funnel_events` (événement `results_redirect`) et se lit aussi dans `redirect_url`. Lancé le 15/11/2026 à 50 %.
 - `systeme/` : blocs Code HTML à coller par Nico dans Systeme.io (les blocs RawHtml ne sont pas éditables par le MCP). `res-poids.html` = page de résultats complète (univers Les galets, personnalisée via `quiz_get(sid)`, mesure `funnel_track` page `res_poids_v3` variante `S`). `paiement-annuel-haut.html` et `paiement-mensuel-haut.html` (identiques sauf le réglage `formule`) et `paiement-bas.html` = pages de paiement ; le haut pré-remplit email et prénom via `quiz_get(sid)` en passant par le setter natif (formulaire React : un simple `.value =` s'affiche sans être enregistré) et trace `checkout_view` / `checkout_submit` (meta `whatsapp` oui/non, jamais le numéro). `maquettes/test-res.html` et `test-paiement.html` chargent ces blocs en local pour les vérifier.
-- `maquettes/` : direction visuelle validée le 15/11/2026 (style appli de méditation, univers Les galets : `univers.html`, `galets.js`, `app.css`). Le quiz doit encore être passé dans ce style.
+- `maquettes/` : direction visuelle validée le 15/11/2026 (style appli de méditation, univers Les galets : `univers.html`, `galets.js`, `app.css`). Quiz poids et tabac passés dans ce style le 27/12/2026 (branche `refonte-galets`, en ligne seulement après validation de Nico).
 - Nouveau quiz = un dossier (tabac/, sommeil/...) avec index.html + quiz.js, le moteur est réutilisé tel quel
 
 ## Logique du quiz poids
@@ -52,9 +55,21 @@ Ce quiz remplace l'ancien formulaire Tally. Objectifs : s'affranchir de l'abonne
 - Pixel : PageView à l'init si pixel_id renseigné, QuizStart custom au premier clic, Lead avec eventID = session_id à la capture email (déduplication CAPI)
 - GTM (conteneur GTM-TGSR3C3K posé dans `poids/index.html`) et pushes dataLayer par le moteur : `start_quiz` à l'arrivée sur la question 2, puis `q3`, `q4`... `q15` à chaque question, et `quiz_complete` à la soumission avec email, prenom et les identifiants de clic. Chaque événement porte aussi `quiz_type` et `session_id`, et ne part qu'une fois (le bouton Retour ne recrée pas de doublon).
 - Le formulaire final demande prénom et email seulement. Le téléphone a été retiré (barrière trop forte sur la dernière étape) ; la colonne `telephone` reste en base, inutilisée, ainsi que sa prise en charge dans `quiz_save` et `quiz_get`.
-- Après la capture email : écran de processing intégré au quiz (fond sombre, anneau de progression ~7,5 s, étapes `QUIZ.processingSteps` qui se cochent), puis redirection vers redirect_url_results avec uniquement : sid, prenom, fbclid. La page de résultats récupère les réponses via la RPC `quiz_get(p_id uuid)` (security definer, renvoie email + champs de personnalisation en jsonb, jamais le tracking) pour personnaliser la page et pousser l'email en dataLayer. La même URL est stockée en colonne `redirect_url` et part dans le webhook.
+- Après la capture email : écran de processing intégré au quiz (galet qui respire, ~3,4 s, `QUIZ.processingSteps` affichées une par une), puis redirection vers redirect_url_results avec uniquement : sid, prenom, fbclid. La page de résultats récupère les réponses via la RPC `quiz_get(p_id uuid)` (security definer, renvoie email + champs de personnalisation en jsonb, jamais le tracking) pour personnaliser la page et pousser l'email en dataLayer. La même URL est stockée en colonne `redirect_url` et part dans le webhook.
 - Question schizophrénie/troubles psychiques sortie du parcours : mention légale sous le formulaire email
 - Copie sans termes interdits Meta (pas de "ménopause", dire "changements hormonaux" ; pas de promesse chiffrée de perte de poids)
+
+## Logique du quiz tabac
+
+Remplace le Tally `waKQey` (page Systeme.io `bilan-tabac`). 15 questions + 3 écrans + email : sexe, âge, ancienneté, type de tabac, cigarettes par jour, [R1 chiffres de l'année], raisons (3 max), méthodes essayées, 5 questions Fagerström, [R2 automatismes], moments à risque, frein principal, [R3 bénéfices de l'arrêt], rythme, email.
+
+- Fagerström sur 10 (6 questions, cigarettes par jour comprise), seuils HAS : 0-2 très faible, 3-4 faible, 5-6 moyenne, 7-10 forte. Non calculé pour la vapoteuse seule. Le Tally affichait à tort « / 8 ».
+- Budget estimé uniquement pour les cigarettes en paquet, prix dans `quiz_config` (`prix_paquet_tabac`, 12,50 €).
+- Réponses propres au tabac dans `answers`, résultats calculés dans `answers.bilan` (fagerstrom, dependance, declencheur, cigarettes_an, paquets_an, cout_an), lisibles via `quiz_get`.
+- Affirmations du Tally volontairement non reprises, faute de source : « 10x plus de chances », « 70 % de chances en plus ». Ne pas annoncer de taux de réussite.
+- Webhook de complétion par quiz : `webhook_url_<type>`, et `webhook_url` seulement pour le poids. Sans clé `webhook_url_tabac`, un bilan tabac n'appelle rien (il ne doit jamais entrer dans le workflow n8n du poids).
+- Résultats : clé `redirect_url_results_tabac`, sinon `QUIZ.resultsUrl` (ancienne page `/resultat`, qui attend des paramètres d'URL que le quiz n'envoie plus : à remplacer avant mise en ligne).
+- Suivi Meta et Google identique au poids : mêmes événements dataLayer avec `quiz_type: "tabac"`, puis StartTrial, Subscribe et CSV Google via le `sid`, dès que l'offre tabac transmet le `sid` au paiement. Un nouveau plan tarifaire doit être rattaché à `program_id = 'tabac'` dans `price_plans`.
 
 ## Consentement (RGPD)
 

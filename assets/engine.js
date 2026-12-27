@@ -3,6 +3,7 @@
    Générique : chaque quiz définit window.QUIZ (voir poids/quiz.js)
    puis charge ce fichier. QUIZ décrit les étapes, les champs
    promus en colonnes Supabase et les paramètres de redirection.
+   Habillage : assets/quiz.css et assets/galets.js (univers Les galets).
    ============================================================ */
 
 /* ---------- Config technique ---------- */
@@ -23,6 +24,12 @@ let CONFIG = {
 
 /* ---------- Session & tracking ---------- */
 const params = new URLSearchParams(location.search);
+
+/* Hors du domaine hypnotyse.com (aperçu Vercel, localhost), le quiz tourne en
+   mode aperçu : rien n'est enregistré, rien n'est envoyé aux régies, et la fin
+   du parcours affiche un écran au lieu de rediriger. Même règle pour GTM dans
+   les index.html. ?reel=1 force l'enregistrement, pour un test de bout en bout. */
+const APERCU = !/(^|\.)hypnotyse\.com$/.test(location.hostname) && !params.has("reel");
 
 /* Identifiants de clic publicitaire. Captés depuis l'URL (la landing doit les
    transmettre au lien vers le quiz), persistés en localStorage pour survivre à
@@ -48,6 +55,14 @@ function readConsentAds() {
   try { return !!JSON.parse(decodeURIComponent(m[1])).ads; } catch(e) { return null; }
 }
 
+/* Identifiant du pixel Meta (cookie _fbp), transmis uniquement si la publicité
+   est acceptée : il améliore le rattachement des StartTrial envoyés par serveur. */
+function readFbp() {
+  if (readConsentAds() !== true) return null;
+  const m = document.cookie.match(/(?:^|;\s*)_fbp=([^;]*)/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
 const SESSION_STORAGE_KEY = "hy_quiz_session_" + QUIZ.type;
 let sessionId = localStorage.getItem(SESSION_STORAGE_KEY);
 let sessionCreated = !!sessionId;
@@ -69,6 +84,7 @@ const state = {
    fait un upsert, donc aucune sauvegarde n'est perdue même si une requête
    précédente a échoué. */
 function sbSave(fields) {
+  if (APERCU) return Promise.resolve({ ok: true });
   return fetch(SUPABASE_URL + "/rest/v1/rpc/quiz_save", {
     method: "POST",
     headers: SB_HEADERS,
@@ -103,16 +119,18 @@ async function ensureSession() {
    de route. quiz_save ignore les valeurs nulles, rien n'est jamais écrasé à vide. */
 function saveProgress(extraFields) {
   const body = Object.assign({
+    quiz_type: QUIZ.type,   /* répété : si le premier envoi échoue, la ligne reste rattachée au bon quiz */
     current_step: state.stepIndex,
     answers: state.answers,
-    consent_ads: readConsentAds()
+    consent_ads: readConsentAds(),
+    fbp: readFbp()
   }, clickIds, extraFields || {});
-  try { sbSave(body); } catch(e) { /* silencieux */ }
+  try { sbSave(body).catch(() => {}); } catch(e) { /* silencieux */ }
 }
 
 /* ---------- Meta Pixel ---------- */
 function initPixel(pixelId) {
-  if (!pixelId) return;
+  if (!pixelId || APERCU) return;
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
   n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
@@ -161,16 +179,21 @@ const btnBack = document.getElementById("btnBack");
 
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
 
+/* Un texte d'étape peut être une fonction de l'état (ex. adapté à une réponse) */
+function texte(v){ return typeof v === "function" ? v(state) : (v || ""); }
+
 /* Contexte passé aux écrans personnalisés du quiz (réassurance, etc.) */
-const ctx = { app, state, esc, next, config: CONFIG };
+const ctx = { app, state, esc, next, config: CONFIG, galets: GALETS, optionsGrid };
+
+document.getElementById("logoArt").innerHTML = GALETS.logo;
 
 function render() {
   const step = QUIZ.steps[state.stepIndex];
   const pct = Math.round(((state.stepIndex+1)/QUIZ.steps.length)*100);
   fill.style.width = pct + "%";
-  plabel.textContent = step.q ? ("Question " + step.q + " sur " + QUIZ.totalQuestions) : "";
+  plabel.textContent = step.q ? (step.q + " / " + QUIZ.totalQuestions) : "";
   btnBack.classList.toggle("visible", state.stepIndex > 0 && step.type !== "email");
-  app.className = "screen active" + (step.rea ? " rea" : "");
+  app.className = "screen" + (step.rea ? " rea" : "");
   trackStepView(step);
 
   if (step.type === "single")   return renderSingle(step);
@@ -202,54 +225,72 @@ function promotedFields(step, value) {
   return promoted;
 }
 
+/* ---------- En-tête commun d'une question ---------- */
+function entete(step) {
+  const sub = texte(step.sub);
+  return `${step.art ? `<div class="art">${GALETS.perso(step.art)}</div>` : ""}
+    <h1>${texte(step.title)}</h1>
+    ${sub ? `<p class="sub">${sub}</p>` : `<div class="esp"></div>`}`;
+}
+
+/* ---------- Options ----------
+   Une option est un texte, ou { v: valeur enregistrée, l: libellé affiché,
+   t: précision, art: personnage, wide: pleine largeur, seul: exclusive }.
+   Disposition de l'étape : "grid" (2 colonnes), "trio" (3) ou "list". */
+function norm(o) { return typeof o === "object" ? o : { v: o }; }
+function optionsGrid(box, options, layout, estChoisi, auClic) {
+  box.className = "opts " + (layout || "list");
+  options.map(norm).forEach(o => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt" + (o.wide || layout === "list" || !layout ? " wide" : "");
+    b.dataset.v = o.v;
+    b.innerHTML = `${o.art ? GALETS.perso(o.art) : ""}<span>${o.t ? `<b>${esc(o.l || o.v)}</b><small>${esc(o.t)}</small>` : esc(o.l || o.v)}</span>`;
+    b.addEventListener("click", () => { auClic(o); maj(); });
+    box.appendChild(b);
+  });
+  function maj() {
+    box.querySelectorAll(".opt").forEach(b => {
+      const on = estChoisi(b.dataset.v);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  maj();
+}
+
 /* ---------- Choix unique ---------- */
 function renderSingle(step) {
-  app.innerHTML = `
-    <div class="eyebrow">${step.eyebrow || "Votre bilan personnalisé"}</div>
-    <h1>${step.title}</h1>
-    ${step.sub ? `<div class="sub">${step.sub}</div>` : `<div style="height:18px"></div>`}
-    <div class="options" id="opts"></div>`;
-  const box = document.getElementById("opts");
-  step.options.forEach(o => {
-    const isObj = typeof o === "object";
-    const val = isObj ? o.v : o;
-    const btn = document.createElement("button");
-    btn.className = "opt";
-    btn.innerHTML = step.morpho
-      ? `<span class="morpho-badge">${esc(val)}</span><span><strong>Silhouette en ${esc(val)}</strong><small>${esc(o.t)}</small></span>`
-      : `<span class="check"></span><span>${esc(val)}</span>`;
-    btn.addEventListener("click", () => {
-      box.querySelectorAll(".opt").forEach(b => b.classList.remove("selected"));
-      btn.classList.add("selected");
-      state.answers[step.key] = val;
-      setTimeout(() => next(promotedFields(step, val)), 280);
+  app.innerHTML = `${entete(step)}<div id="opts"></div>`;
+  let parti = false;   /* un double appui ne doit pas sauter une question */
+  optionsGrid(document.getElementById("opts"), step.options, step.layout,
+    v => state.answers[step.key] === v,
+    o => {
+      if (parti) return;
+      parti = true;
+      state.answers[step.key] = o.v;
+      setTimeout(() => next(promotedFields(step, o.v)), 280);
     });
-    box.appendChild(btn);
-  });
 }
 
 /* ---------- Choix multiple ---------- */
 function renderMulti(step) {
-  app.innerHTML = `
-    <div class="eyebrow">${step.eyebrow || "Votre bilan personnalisé"}</div>
-    <h1>${step.title}</h1>
-    <div class="sub">${step.sub || ""}</div>
-    <div class="options" id="opts"></div>
-    <button class="cta" id="btnNext" disabled>Continuer</button>`;
-  const box = document.getElementById("opts");
+  app.innerHTML = `${entete(step)}<div id="opts"></div>
+    <button class="btn" id="btnNext" disabled>Continuer</button>`;
   const btnNext = document.getElementById("btnNext");
   const sel = new Set(state.answers[step.key] || []);
-  step.options.forEach(o => {
-    const btn = document.createElement("button");
-    btn.className = "opt" + (sel.has(o) ? " selected" : "");
-    btn.innerHTML = `<span class="check"></span><span>${esc(o)}</span>`;
-    btn.addEventListener("click", () => {
-      if (sel.has(o)) { sel.delete(o); btn.classList.remove("selected"); }
-      else if (sel.size < step.max) { sel.add(o); btn.classList.add("selected"); }
+  const exclusives = step.options.map(norm).filter(o => o.seul).map(o => o.v);
+  optionsGrid(document.getElementById("opts"), step.options, step.layout,
+    v => sel.has(v),
+    o => {
+      if (sel.has(o.v)) sel.delete(o.v);
+      else {
+        /* « Aucun », « Jamais »... ne se combinent pas avec le reste */
+        if (o.seul) sel.clear(); else exclusives.forEach(v => sel.delete(v));
+        if (sel.size < step.max) sel.add(o.v);
+      }
       btnNext.disabled = sel.size === 0;
     });
-    box.appendChild(btn);
-  });
   btnNext.disabled = sel.size === 0;
   btnNext.addEventListener("click", () => {
     const arr = [...sel];
@@ -260,17 +301,14 @@ function renderMulti(step) {
 
 /* ---------- Saisie numérique ---------- */
 function renderNumber(step) {
-  app.innerHTML = `
-    <div class="eyebrow">${step.eyebrow || "Votre bilan personnalisé"}</div>
-    <h1>${step.title}</h1>
-    ${step.sub ? `<div class="sub">${step.sub}</div>` : `<div style="height:18px"></div>`}
+  app.innerHTML = `${entete(step)}
     <div class="num-wrap">
       <input class="num-input" id="numInput" type="number" inputmode="${step.decimal ? "decimal":"numeric"}"
         ${step.decimal ? 'step="0.1"' : ''} placeholder="${step.placeholder}" value="${state.answers[step.key] ?? ""}">
       <span class="num-unit">${step.unit}</span>
     </div>
-    <div class="num-hint" id="numHint"></div>
-    <button class="cta" id="btnNext">Continuer</button>`;
+    <div class="hint" id="numHint"></div>
+    <button class="btn" id="btnNext">Continuer</button>`;
   const input = document.getElementById("numInput");
   const hint = document.getElementById("numHint");
   input.focus();
@@ -299,20 +337,21 @@ function renderNumber(step) {
 
 /* ---------- Échelle 1-5 ---------- */
 function renderScale(step) {
-  app.innerHTML = `
-    <div class="eyebrow">${step.eyebrow || "Est-ce que cette phrase vous ressemble ?"}</div>
-    <h1>${step.title}</h1>
-    <div style="height:18px"></div>
+  app.innerHTML = `<p class="amorce">Est-ce que cette phrase vous ressemble ?</p>${entete(step)}
     <div class="scale" id="scale"></div>
     <div class="scale-legend"><span>Pas du tout</span><span>Totalement</span></div>`;
   const box = document.getElementById("scale");
+  let parti = false;
   for (let i=1; i<=5; i++) {
     const b = document.createElement("button");
+    b.type = "button";
     b.textContent = i;
-    if (state.answers[step.key] === i) b.classList.add("selected");
+    if (state.answers[step.key] === i) b.classList.add("on");
     b.addEventListener("click", () => {
-      box.querySelectorAll("button").forEach(x => x.classList.remove("selected"));
-      b.classList.add("selected");
+      if (parti) return;
+      parti = true;
+      box.querySelectorAll("button").forEach(x => x.classList.remove("on"));
+      b.classList.add("on");
       state.answers[step.key] = i;
       setTimeout(() => next(promotedFields(step, i)), 300);
     });
@@ -323,24 +362,23 @@ function renderScale(step) {
 /* ---------- Email + redirection vers les résultats ---------- */
 function renderEmail() {
   fill.style.width = "97%";
-  plabel.textContent = "Dernière étape";
+  plabel.textContent = "";
   /* Un aperçu du profil avant de demander l'email : la personne voit que son
      bilan existe vraiment, ce qui rend l'échange plus juste. */
   const teaser = QUIZ.emailTeaser ? QUIZ.emailTeaser(state) : "";
   app.innerHTML = `
-    <div class="eyebrow">Votre bilan est prêt</div>
+    <h1>Votre bilan est prêt. Où souhaitez-vous le recevoir ?</h1>
+    <p class="sub">Votre profil complet et votre programme recommandé vous attendent sur la page suivante.</p>
     ${teaser}
-    <h1>Où souhaitez-vous <em>recevoir</em> vos résultats ?</h1>
-    <div class="sub">Votre profil complet et votre programme recommandé vous attendent sur la page suivante.</div>
     <div class="field"><label for="fPrenom">Votre prénom</label>
       <input id="fPrenom" type="text" autocomplete="given-name" placeholder="Marie"></div>
     <div class="field"><label for="fEmail">Votre adresse email</label>
       <input id="fEmail" type="email" autocomplete="email" inputmode="email" placeholder="marie@exemple.fr"></div>
     <label class="consent"><input type="checkbox" id="fConsent">
       <span>J'accepte de recevoir mes résultats et les informations relatives au programme par email.</span></label>
-    <div class="num-hint" id="formHint"></div>
-    <button class="cta green" id="btnNext">Découvrir mes résultats</button>
-    <div class="legal">Vos données restent confidentielles et ne sont jamais partagées. L'autohypnose est déconseillée aux personnes diagnostiquées avec des troubles psychotiques ou de schizophrénie. Hypnotyse ne remplace pas un avis médical.</div>`;
+    <div class="hint" id="formHint"></div>
+    <button class="btn" id="btnNext">Découvrir mes résultats</button>
+    <p class="legal">Vos données restent confidentielles et ne sont jamais partagées. L'autohypnose est déconseillée aux personnes diagnostiquées avec des troubles psychotiques ou de schizophrénie. Hypnotyse ne remplace pas un avis médical.${QUIZ.legal ? " " + QUIZ.legal : ""}</p>`;
   const hint = document.getElementById("formHint");
   document.getElementById("btnNext").addEventListener("click", () => {
     const prenom = document.getElementById("fPrenom").value.trim();
@@ -363,7 +401,7 @@ function renderEmail() {
        ab_resultats_<type> la part de trafic qui y part (0 à 100). Sans ces clés,
        tout le monde va sur la page habituelle. La variante se retrouve ensuite
        dans redirect_url (colonne et webhook) et dans funnel_events. */
-    const baseA = CONFIG["redirect_url_results_" + QUIZ.type] || CONFIG.redirect_url_results;
+    const baseA = CONFIG["redirect_url_results_" + QUIZ.type] || QUIZ.resultsUrl || CONFIG.redirect_url_results;
     const baseB = CONFIG["redirect_url_results_" + QUIZ.type + "_b"];
     const partB = Number(CONFIG["ab_resultats_" + QUIZ.type]) || 0;
     const variante = (baseB && partB > 0 && Math.random() * 100 < partB) ? "B" : "A";
@@ -374,7 +412,7 @@ function renderEmail() {
 
     trackLead();
     dlPush("quiz_complete", Object.assign({ email: email, prenom: prenom, variante_resultats: variante }, clickIds));
-    try {
+    if (!APERCU) try {
       fetch(SUPABASE_URL + "/rest/v1/rpc/funnel_track", {
         method: "POST", headers: SB_HEADERS, keepalive: true,
         body: JSON.stringify({ p_sid: sessionId, p_event: "results_redirect", p_page: "quiz_" + QUIZ.type, p_variant: variante, p_meta: {} })
@@ -395,85 +433,80 @@ function renderEmail() {
        à rempli). Chaque parcours terminé doit produire sa propre ligne. */
     try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch(e) {}
 
-    renderProcessing(target);
+    renderProcessing(target, prenom);
   });
 }
 
-/* ---------- Écran de processing avant la redirection ---------- */
-function renderProcessing(target) {
-  const steps = QUIZ.processingSteps || [
-    { ico:"🔍", lbl:"Analyse des réponses" },
-    { ico:"🧠", lbl:"Identification des schémas émotionnels" },
-    { ico:"🎯", lbl:"Calcul de votre trajectoire personnalisée" },
-    { ico:"✨", lbl:"Sélection de vos séances prioritaires" }
-  ];
+/* ---------- Écran de processing avant la redirection ----------
+   Un galet qui respire et une seule étape affichée à la fois, chacune
+   remplaçant la précédente au même endroit. */
+function renderProcessing(target, prenom) {
+  const steps = QUIZ.processingSteps;
+  const DURATION = 3400;
   document.body.classList.add("processing");
-  btnBack.classList.remove("visible");
   window.scrollTo(0,0);
-  app.className = "screen active";
-  const R = 54, CIRC = 2 * Math.PI * R;
+  app.className = "screen";
   app.innerHTML = `
     <div class="proc">
-      <div class="proc-ring">
-        <svg viewBox="0 0 120 120">
-          <circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/>
-          <circle id="procArc" cx="60" cy="60" r="${R}" fill="none" stroke="#7FC4A6" stroke-width="6"
-            stroke-linecap="round" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}"/>
-        </svg>
-        <div class="pct" id="procPct">0%</div>
-      </div>
-      <h1>Analyse de votre <em>profil en cours</em></h1>
-      <div class="sub">Veuillez patienter quelques secondes.<br>Vos résultats sont en cours de génération.</div>
-      <div class="proc-stage" id="procStage"></div>
+      ${GALETS.souffle()}
+      <h1>${esc(prenom)}, on prépare votre bilan</h1>
+      <p class="sub">Quelques secondes…</p>
+      <div class="proc-bar"><i id="procBar"></i></div>
+      <div class="proc-stage" id="procStage" aria-live="polite"></div>
     </div>`;
-  const arc = document.getElementById("procArc");
-  const pctEl = document.getElementById("procPct");
+  const bar = document.getElementById("procBar");
   const stage = document.getElementById("procStage");
-  const DURATION = 3400;
   let courante = -1;
 
-  /* Chaque étape remplace la précédente au même endroit : on réécrit le
-     contenu du emplacement, ce qui relance aussi l'animation d'apparition. */
   function afficher(i) {
-    const s = steps[i];
-    stage.innerHTML = `<div class="proc-step" id="procStep">
-      <span class="ico">${s.ico}</span>
-      <span class="lbl">${s.lbl}${s.sub ? `<small>${s.sub}</small>` : ""}</span>
-      <span class="tick">✓</span></div>`;
+    stage.innerHTML = `<div class="proc-step" id="procStep"><i>✓</i><span>${steps[i]}</span></div>`;
   }
 
   const t0 = performance.now();
   function frame(now) {
-    const t = Math.min(1, (now - t0) / DURATION);
+    const t = Math.max(0, Math.min(1, (now - t0) / DURATION));
     const eased = 1 - Math.pow(1 - t, 1.6);
-    pctEl.textContent = Math.round(eased * 100) + "%";
-    arc.style.strokeDashoffset = CIRC * (1 - eased);
-
+    bar.style.width = (eased * 100) + "%";
     const seg = eased * steps.length;
     const i = Math.min(steps.length - 1, Math.floor(seg));
     if (i !== courante) { courante = i; afficher(i); }
     /* En fin de créneau, l'étape se coche avant d'être remplacée */
-    const el = document.getElementById("procStep");
-    if (el) el.classList.toggle("done", seg - i > 0.6);
+    document.getElementById("procStep").classList.toggle("done", seg - i > 0.55);
 
     if (t < 1) requestAnimationFrame(frame);
-    else setTimeout(() => { location.href = target; }, 350);
+    else setTimeout(() => { if (APERCU) finApercu(target); else location.href = target; }, 350);
   }
   requestAnimationFrame(frame);
 }
 
+function finApercu(target) {
+  document.body.classList.remove("processing");
+  plabel.textContent = "";
+  fill.style.width = "100%";
+  app.innerHTML = `<div class="art">${GALETS.perso({ c:"sauge", f:"joie" })}</div>
+    <h1>Fin de l'aperçu</h1>
+    <p class="sub">Rien n'a été enregistré. En ligne, la personne arriverait maintenant sur cette page :</p>
+    <div class="note"><p>${esc(target.split("?")[0])}</p></div>
+    <button class="btn" id="btnNext">Recommencer</button>`;
+  document.getElementById("btnNext").addEventListener("click", () => location.reload());
+}
+
 /* ---------- Init : chargement config puis démarrage ---------- */
 (async function init(){
-  try {
-    const res = await fetch(SUPABASE_URL + "/rest/v1/quiz_config?select=key,value", { headers: SB_HEADERS });
-    if (res.ok) (await res.json()).forEach(row => { CONFIG[row.key] = row.value; });
-  } catch(e) { /* on garde les valeurs par défaut */ }
+  /* La première question n'attend pas la configuration plus de 1,5 s : sur un
+     réseau lent, elle finit d'arriver pendant le quiz, bien avant la redirection. */
+  const chargement = fetch(SUPABASE_URL + "/rest/v1/quiz_config?select=key,value", { headers: SB_HEADERS })
+    .then(res => res.ok ? res.json() : [])
+    .then(rows => rows.forEach(row => { CONFIG[row.key] = row.value; }))
+    .catch(() => { /* on garde les valeurs par défaut */ });
+  await Promise.race([chargement, new Promise(r => setTimeout(r, 1500))]);
 
   if (CONFIG.quiz_active === "false") {
     app.className = "center-msg";
-    app.innerHTML = `<div style="font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--forest)">Le bilan est momentanément indisponible</div><div>Revenez dans quelques instants.</div>`;
+    app.innerHTML = `<div class="art">${GALETS.perso({ c:"lavande", f:"dort", a:"zzz" })}</div><h1>Le bilan est momentanément indisponible</h1><p class="sub">Revenez dans quelques instants.</p>`;
     return;
   }
   initPixel(CONFIG.pixel_id);
+  if (APERCU) document.body.classList.add("apercu");
   render();
 })();
