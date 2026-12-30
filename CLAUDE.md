@@ -59,6 +59,12 @@ Ce quiz remplace l'ancien formulaire Tally. Objectifs : s'affranchir de l'abonne
 - Question schizophrénie/troubles psychiques sortie du parcours : mention légale sous le formulaire email
 - Copie sans termes interdits Meta (pas de "ménopause", dire "changements hormonaux" ; pas de promesse chiffrée de perte de poids)
 
+### Promotion poids (depuis le 30/12/2026)
+
+- **-20 % sur le forfait annuel seulement**, code `RESOLUTIONS20` (bon 370649, rattaché à la seule offre 5199250, `/paiement-poids-annuel`) : 71,92 € la première année, puis 89,90 € par an. Pas de remise sur le mensuel. Le code et la remise sont écrits dans les blocs de `/lp-poids-gen`, `/res-poids` et `/paiement-poids-annuel` (bandeau `BANDEAU OFFRE BONNES RÉSOLUTIONS`, réglage `promo_code` / `promo_remise`, constante `CODE`). Ces blocs en ligne sont plus récents que les copies de `systeme/`.
+- L'ancien code `RESOLUTIONS` (-30 %, bon 369698) n'est plus affiché mais reste rattaché : trois commandes l'ont utilisé les 28 et 29/12. Le pourcentage d'un bon Systeme.io ne se modifie pas, il faut en créer un autre.
+- **Systeme.io crée ses bons Stripe en `duration: forever`** : la remise s'applique aussi aux renouvellements, sans réglage possible dans Systeme.io. À corriger dans Stripe avant les premiers renouvellements (fin décembre 2027).
+
 ## Logique du quiz tabac
 
 Remplace le Tally `waKQey` (page Systeme.io `bilan-tabac`). 15 questions + 3 écrans + email : sexe, âge, ancienneté, type de tabac, cigarettes par jour, [R1 chiffres de l'année], raisons (3 max), méthodes essayées, 5 questions Fagerström, [R2 automatismes], moments à risque, frein principal, [R3 bénéfices de l'arrêt], rythme, email.
