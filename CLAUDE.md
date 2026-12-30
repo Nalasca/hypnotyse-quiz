@@ -63,7 +63,8 @@ Ce quiz remplace l'ancien formulaire Tally. Objectifs : s'affranchir de l'abonne
 
 - **-20 % sur le forfait annuel seulement**, code `RESOLUTIONS20` (bon 370649, rattaché à la seule offre 5199250, `/paiement-poids-annuel`) : 71,92 € la première année, puis 89,90 € par an. Pas de remise sur le mensuel. Le code et la remise sont écrits dans les blocs de `/lp-poids-gen`, `/res-poids` et `/paiement-poids-annuel` (bandeau `BANDEAU OFFRE BONNES RÉSOLUTIONS`, réglage `promo_code` / `promo_remise`, constante `CODE`). Ces blocs en ligne sont plus récents que les copies de `systeme/`.
 - L'ancien code `RESOLUTIONS` (-30 %, bon 369698) n'est plus affiché mais reste rattaché : trois commandes l'ont utilisé les 28 et 29/12. Le pourcentage d'un bon Systeme.io ne se modifie pas, il faut en créer un autre.
-- **Systeme.io crée ses bons Stripe en `duration: forever`** : la remise s'applique aussi aux renouvellements, sans réglage possible dans Systeme.io. À corriger dans Stripe avant les premiers renouvellements (fin décembre 2027).
+- **La remise se garde aux renouvellements (décision de Nico, 30/12/2026)** : l'abonnement ne repasse pas à 89,90 €, ce qui correspond au bon Stripe en `duration: forever`. Ne rien annoncer dans les emails sur le tarif des années suivantes. Les pages en ligne écrivent encore « la première année, puis 89,90 € par an ».
+- **Emails de campagne « bonnes résolutions »** (newsletters Systeme.io) : poids 5869726, 5869728, 5869730 ; tabac 5869727, 5869729, 5869731, en attente de nouveaux leads. Ciblage par les étiquettes 2398708 (poids) et 2398709 (tabac), à remplir avant l'envoi.
 
 ## Logique du quiz tabac
 
