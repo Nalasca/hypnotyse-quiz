@@ -38,6 +38,7 @@ Ce quiz remplace l'ancien formulaire Tally. Objectifs : s'affranchir de l'abonne
 - `poids/quiz.js` : définition du quiz poids (étapes, calculs, écrans custom rea1/rea2/rea3/rythme, completionFields, redirectParams)
 - `poids/index.html` : coquille HTML qui charge galets.js, quiz.js puis engine.js
 - `tabac/` : quiz arrêt du tabac (voir plus bas), même moteur
+- `assets/suivi.js` : moteur commun des bilans d'étape des clientes (`poids/suivi/`, `tabac/suivi/`)
 - **Mode aperçu** : hors de `hypnotyse.com` (aperçu Vercel, localhost), rien n'est enregistré, GTM et le pixel ne se chargent pas, et la fin du quiz affiche un écran au lieu de rediriger. `?reel=1` force l'enregistrement pour un test de bout en bout (penser à supprimer la session ET le contact créés).
 - `vercel.json` : redirection `/` → `/poids`
 - `poids/resultats/` (+ `assets/resultats.css`) : page de résultats et de vente hébergée ici (variante B du test A/B), lit `quiz_get(sid)`, trace chaque étape via la RPC `funnel_track` (table `funnel_events`, liste fermée d'événements), renvoie vers le paiement Systeme.io avec prenom, sid, fbclid (jamais l'email dans l'URL : Meta interdit les données perso dans les URL). Aucune promesse chiffrée de perte de poids ni de taux de réussite.
@@ -95,9 +96,17 @@ Remplace le Tally `waKQey` (page Systeme.io `bilan-tabac`). 15 questions + 3 éc
 - **Ligne éditoriale fixée par Nico** : ne jamais tout miser sur la séance 4 (« décisive ») pour ne pas décourager ceux qui n'ont pas d'effet immédiat ; dire clairement de continuer patchs, gommes et traitements. Le patch traite la dépendance physique à la nicotine, l'hypnose celle au geste, et les méthodes se cumulent.
 - **Règles** : achat 2613361 (`/paiement-tabac`), 2613362 (mensuel), 2614162 (`/paiement-tabac-reprise`) ; annulation 2613364 (`/paiement-tabac` seulement : sort de la séquence et retire l'accès au cours ; ne pas y ajouter la page reprise, qui vend un abonnement avec accès jusqu'à la fin de la période payée). Plus aucun webhook Make sur les ventes tabac.
 - **Bilan d'étape** : `tabac/suivi/` (`/tabac/suivi?j=7`, `j=12` depuis la leçon « bilan », `j=21`), sans GTM ni pixel. Enregistre via la RPC `bilan_submit` (table `bilans`, `program_id = 'tabac'`). `?reel=1` hors production force l'enregistrement avec `source = 'test'`.
-- **Alertes Telegram** (ventes et bilans) : fonction Edge `alertes-telegram`, cron du même nom toutes les 2 minutes, table `alertes_envoyees`, réglages `alertes_*` dans `tracking_config` (`alertes_programmes = tabac` ; ajouter `poids` pour couvrir le poids ; `alertes_mode = off` pour couper). Bot et conversation : ceux de l'agent Instagram (`instagram_secrets`).
+- **Alertes Telegram** : voir « Alertes et bilans d'étape ».
 - **Make** : scénarios tabac 3178235, 2977226 et 2577215 désactivés. 2637330 « Nouvelle vente » reste actif, il sert au poids.
 - `bilan_config.process_url` pointe vers une fonction `bilan-process` qui n'existe pas (chantier antérieur inachevé) : sans effet.
+
+## Alertes et bilans d'étape (tous programmes, depuis le 30/12/2026)
+
+- **Alertes Telegram à Nico** : fonction Edge `alertes-telegram` (cron toutes les 2 minutes, table `alertes_envoyees`), pour chaque vente, début d'essai et bilan d'étape, avec un bouton WhatsApp ouvrant un message déjà rédigé. Textes dans `messages.ts` de la fonction : un nouveau programme = une ligne dans `PROGRAMMES` et ses phrases dans `BILANS` (clés = libellés exacts de la page de bilan, à changer des deux côtés).
+- Bot : `@VentesHypnotyse_bot`, secret `TELEGRAM_VENTES_BOT_TOKEN`. Tant qu'il manque ou échoue, repli sur le bot de l'agent Instagram. La réponse de la fonction indique `bot_ventes_configure` et `repli`.
+- Réglages `alertes_*` de `tracking_config` : `alertes_programmes = tous` (ou liste), `alertes_mode = off` pour couper, `alertes_depuis` = rien d'antérieur n'est envoyé.
+- **Pages de bilan** : moteur commun `assets/suivi.js`, définition dans `<programme>/suivi/suivi.js` (`window.SUIVI`). Poids : `/poids/suivi?j=7`, `14`, `21`. On n'y demande pas le poids, volontairement.
+- **Bascule du poids à faire** (au 30/12/2026) : emails 6008504 (J7), 6008506 (J14) et 6008508 (J21, lien cassé `[TALLY_J21]`) de la campagne 1178583, boutons des leçons pages 16494958 (J7), 16846948 (J14) et 16847495 (J21), puis scénarios Make 2637330 (ventes), 2549996, 2617154 et 3178199 (bilans).
 
 ## Consentement (RGPD)
 
